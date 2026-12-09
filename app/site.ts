@@ -52,8 +52,16 @@ export const FEATURED: (Project & { points: string[] })[] = [
   },
 ];
 
-/** The rest, as one ledger. */
+/** "Other": smaller projects, as one ledger (Son, 2026-12-08). */
 export const LEDGER: Project[] = [
+  {
+    id: "rtsp",
+    name: "RTSP and RTP video streaming",
+    year: "2026",
+    tag: "CS 3800",
+    line: "Video streaming over the RTSP and RTP protocols.",
+    links: [],
+  },
   {
     id: "library",
     name: "Library book management app",
@@ -72,9 +80,13 @@ export const LEDGER: Project[] = [
   },
 ];
 
-/** The contents list on the first screen. */
+/** How many projects the page holds in all. */
+export const TOTAL = 1 + FEATURED.length + LEDGER.length;
+
+/** The contents list on the first screen: the main three by name, the
+ *  rest as one "Other" row that carries its count. */
 export const CONTENTS: { n: string; name: string; href: string; year: string }[] = [
   { n: "01", name: "Trivela", href: "#trivela", year: "2026" },
   ...FEATURED.map((p, i) => ({ n: String(i + 2).padStart(2, "0"), name: p.name, href: `#${p.id}`, year: p.year })),
-  ...LEDGER.map((p, i) => ({ n: String(i + 2 + FEATURED.length).padStart(2, "0"), name: p.name, href: `#${p.id}`, year: p.year })),
+  { n: "", name: "Other", href: "#other", year: `${LEDGER.length} projects` },
 ];

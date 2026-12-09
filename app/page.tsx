@@ -2,7 +2,7 @@ import Image from "next/image";
 import trivelaShot from "../public/work/trivela.webp";
 import racetixShot from "../public/work/racetix.webp";
 import asteroidShot from "../public/work/asteroid.webp";
-import { CONTENTS, FEATURED, GITHUB, LEDGER, TRIVELA_URL, type LinkT } from "./site";
+import { CONTENTS, FEATURED, GITHUB, LEDGER, TOTAL, TRIVELA_URL, type LinkT } from "./site";
 
 const SHOTS = { racetix: racetixShot, asteroid: asteroidShot } as const;
 const SHOT_ALT: Record<string, string> = {
@@ -49,7 +49,7 @@ export default function Home() {
               <p className="meta">Computer science · Cal Poly Pomona</p>
               <h1>Software projects by Son Nguyen</h1>
               <p className="lede">
-                {CONTENTS.length} projects from 2025 and 2026: a football research site, a concurrent
+                {TOTAL} projects from 2025 and 2026: a football research site, a concurrent
                 ticketing server and a GPU simulation among them.
               </p>
               <p className="acts">
@@ -119,9 +119,9 @@ export default function Home() {
         </section>
 
         {/* 4 · THE REST, as one ledger */}
-        <section className="rest" id="more">
+        <section className="rest" id="other">
           <div className="wrap">
-            <h2 className="sec">A group project and a side project</h2>
+            <h2 className="sec">Other</h2>
             <ul className="ledger">
               {LEDGER.map((p, i) => (
                 <li id={p.id} key={p.id}>
