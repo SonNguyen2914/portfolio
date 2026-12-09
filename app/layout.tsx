@@ -8,7 +8,7 @@ import "./globals.css";
 
 const TITLE = "Son Nguyen · software projects";
 const DESCRIPTION =
-  "Software projects by Son Nguyen, computer science at Cal Poly Pomona: Trivela, a football research site, a concurrent ticketing server, GPU simulation and AI agents.";
+  "Software projects by Son Nguyen, computer science at Cal Poly Pomona: Trivela, a football research site, a concurrent ticketing server and a GPU simulation.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://namson.dev"),

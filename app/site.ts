@@ -50,61 +50,10 @@ export const FEATURED: (Project & { points: string[] })[] = [
       { label: "Read the code", href: "https://github.com/SonNguyen2914/cuda-asteroid-simulation" },
     ],
   },
-  {
-    id: "course-app",
-    name: "Trivela course app",
-    year: "2026",
-    tag: "CS 4800",
-    line: "A football forecast product carried through one course from charter to release, built on sample data.",
-    points: [
-      "Board, review and field screens",
-      "A fantasy builder and an AI coach",
-      "Every deliverable published beside the app",
-    ],
-    links: [{ label: "Open the course app", href: "https://cs4800.namson.dev/product.html#board" }],
-  },
 ];
 
 /** The rest, as one ledger. */
 export const LEDGER: Project[] = [
-  {
-    id: "analyst",
-    name: "Trivela Analyst",
-    year: "2026",
-    tag: "CS 4680",
-    line: "Match previews written by a language model. The server checks every number in the text against the model's fact sheet before it is shown.",
-    links: [{ label: "Watch the video", href: "https://youtube.com/shorts/gPkIz8WS_yk" }],
-  },
-  {
-    id: "agent",
-    name: "Trivela Agent",
-    year: "2026",
-    tag: "CS 4680",
-    line: "Plain-language requests turned into checked actions, with a confirmation step before anything destructive and an audit log after.",
-    links: [
-      { label: "Open the agent demo", href: "https://trivela-agent-production.up.railway.app/agent?demo=1" },
-      { label: "Watch the video", href: "https://youtu.be/oCF6xaP58_Y" },
-    ],
-  },
-  {
-    id: "one-person-company",
-    name: "One-person company",
-    year: "2026",
-    tag: "CS 4680",
-    line: "Five AI agents with separate jobs, run through one coordinator in Herdr, using Claude Code and Codex.",
-    links: [
-      { label: "Read the code", href: "https://github.com/SonNguyen2914/trivela-one-person-company" },
-      { label: "Watch the video", href: "https://youtu.be/ZvO8hRJOVdA" },
-    ],
-  },
-  {
-    id: "rtsp",
-    name: "RTSP and RTP video streaming",
-    year: "2026",
-    tag: "CS 3800",
-    line: "Video streaming over the RTSP and RTP protocols.",
-    links: [],
-  },
   {
     id: "library",
     name: "Library book management app",

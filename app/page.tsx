@@ -2,14 +2,12 @@ import Image from "next/image";
 import trivelaShot from "../public/work/trivela.webp";
 import racetixShot from "../public/work/racetix.webp";
 import asteroidShot from "../public/work/asteroid.webp";
-import courseShot from "../public/work/cs4800.webp";
 import { CONTENTS, FEATURED, GITHUB, LEDGER, TRIVELA_URL, type LinkT } from "./site";
 
-const SHOTS = { racetix: racetixShot, asteroid: asteroidShot, "course-app": courseShot } as const;
+const SHOTS = { racetix: racetixShot, asteroid: asteroidShot } as const;
 const SHOT_ALT: Record<string, string> = {
   racetix: "The RaceTix seat map during a live sale, with tickets left by price",
   asteroid: "Scatter plot of closest-approach distances from the Monte Carlo runs",
-  "course-app": "The course app's board screen",
 };
 
 function Arrow() {
@@ -52,7 +50,7 @@ export default function Home() {
               <h1>Software projects by Son Nguyen</h1>
               <p className="lede">
                 {CONTENTS.length} projects from 2025 and 2026: a football research site, a concurrent
-                ticketing server, GPU simulation and AI agents.
+                ticketing server and a GPU simulation among them.
               </p>
               <p className="acts">
                 <a className="btn" href={TRIVELA_URL}>Open Trivela <Arrow /></a>
@@ -123,7 +121,7 @@ export default function Home() {
         {/* 4 · THE REST, as one ledger */}
         <section className="rest" id="more">
           <div className="wrap">
-            <h2 className="sec">Agents, tools and coursework</h2>
+            <h2 className="sec">A group project and a side project</h2>
             <ul className="ledger">
               {LEDGER.map((p, i) => (
                 <li id={p.id} key={p.id}>
