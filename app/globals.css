@@ -13,13 +13,19 @@
   --line: rgba(26, 29, 36, 0.14);
   --line-2: rgba(26, 29, 36, 0.3);
   --accent: #7d5f26;     /*  5.2 : 1 on paper */
+  --accent-hover: #6f5420;
   --on-accent: #fbf8f1;
+  --shot-edge: rgba(26, 29, 36, 0.5);
+  --shot-shadow: rgba(26, 29, 36, 0.45);
 
   --panel: #14161b;
   --panel-ink: #f4f1ea;
   --panel-ink-2: #b9b6ae; /*  8.9 : 1 on panel */
   --panel-line: rgba(244, 241, 234, 0.16);
   --panel-accent: #d9bf85;
+  --panel-accent-hover: #e4cd97;
+  --panel-on-accent: #14161b;
+  --panel-line-2: rgba(244, 241, 234, 0.4);
 
   --serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
   --sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -75,7 +81,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .link { color: var(--ink); border-radius: 0; padding: 0; background: linear-gradient(var(--line-2), var(--line-2)) left bottom 9px / 100% 1px no-repeat; transition: background-size 120ms ease; }
 .arr { display: inline-block; transition: transform 120ms ease; }
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover { transform: translateY(-1px); background: #6f5420; transition-duration: 160ms; }
+  .btn:hover { transform: translateY(-1px); background: var(--accent-hover); transition-duration: 160ms; }
   .btn:active { transform: translateY(1px) scale(0.985); transition-duration: 90ms; }
   .link:hover { background-image: linear-gradient(var(--ink), var(--ink)); }
   .btn:hover .arr, .link:hover .arr, .toc a:hover .yr { transform: translateX(3px); transition-duration: 160ms; }
@@ -110,7 +116,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 /* ── pictures ─────────────────────────────────────────────────────── */
 .shot { display: block; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--paper-2); }
 .shot img { display: block; width: 100%; height: auto; transition: transform 160ms ease; }
-.shot-dark { background: #07080b; border-color: rgba(26, 29, 36, 0.5); box-shadow: 0 24px 48px -28px rgba(26, 29, 36, 0.45); }
+.shot-dark { background: #07080b; border-color: var(--shot-edge); box-shadow: 0 24px 48px -28px var(--shot-shadow); }
 .shot-light { background: #fff; }
 @media (hover: hover) and (pointer: fine) { a.shot:hover img { transform: scale(1.02); } }
 
@@ -121,10 +127,10 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .flag .meta { color: var(--panel-ink-2); }
 .flag .shot-dark { border-color: var(--panel-line); box-shadow: none; }
 .flag-copy, .feat-copy { display: grid; gap: 20px; justify-items: start; }
-.flag .btn { background: var(--panel-accent); color: #14161b; }
-.flag .link { color: var(--panel-ink); background-image: linear-gradient(rgba(244, 241, 234, 0.4), rgba(244, 241, 234, 0.4)); }
+.flag .btn { background: var(--panel-accent); color: var(--panel-on-accent); }
+.flag .link { color: var(--panel-ink); background-image: linear-gradient(var(--panel-line-2), var(--panel-line-2)); }
 @media (hover: hover) and (pointer: fine) {
-  .flag .btn:hover { background: #e4cd97; }
+  .flag .btn:hover { background: var(--panel-accent-hover); }
   .flag .link:hover { background-image: linear-gradient(var(--panel-ink), var(--panel-ink)); }
 }
 
@@ -233,7 +239,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 }
 .tip b { font-weight: 500; }
 .tip em { font-style: normal; font-weight: 600; margin-left: auto; padding-left: 16px; font-variant-numeric: tabular-nums; }
-.tip span { color: #d6d2c8; }
+.tip span { color: color-mix(in srgb, var(--paper) 82%, var(--ink)); }
 .tip span em { color: var(--paper); }
 
 .p-demo { display: block; min-height: 0; padding-block: 112px; }
