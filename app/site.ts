@@ -38,14 +38,17 @@ export const FEATURED: (Project & { points: string[] })[] = [
     id: "asteroid",
     name: "Asteroid orbit simulation",
     year: "2026",
-    tag: "CS 4220 · CUDA",
+    tag: "CS 4220 GPU Computing",
     line: "Monte Carlo asteroid orbit propagation on the GPU, with a neural network surrogate for the orbit step.",
     points: [
-      "46× faster than the CPU baseline",
+      "40× faster than the CPU with CUDA alone",
       "125× with network inference on the GPU",
       "Measured on an NVIDIA A40",
     ],
-    links: [{ label: "Read the code", href: "https://github.com/SonNguyen2914/cuda-asteroid-simulation" }],
+    links: [
+      { label: "See the results", href: "/asteroid" },
+      { label: "Read the code", href: "https://github.com/SonNguyen2914/cuda-asteroid-simulation" },
+    ],
   },
   {
     id: "course-app",
