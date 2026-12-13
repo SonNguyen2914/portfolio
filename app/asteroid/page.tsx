@@ -7,6 +7,7 @@ import accuracy from "../../public/asteroid/surrogate-accuracy.webp";
 import { GITHUB } from "../site";
 import { RUNS } from "./data";
 import SpeedupChart from "./SpeedupChart";
+import Footer from "../Footer";
 
 /* EVERY FIGURE HERE comes from the project itself: its README results
    table, its benchmark plots, its poster and src/gpu_montecarlo.cu.
@@ -199,15 +200,7 @@ export default function Asteroid() {
         </section>
       </main>
 
-      <footer className="foot">
-        <div className="wrap foot-in">
-          <p className="name">Son Nguyen</p>
-          <p className="foot-links">
-            <Link className="link" href="/#work">See all projects <Arrow /></Link>
-          </p>
-          <p className="meta">Cal Poly Pomona · 2026</p>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }

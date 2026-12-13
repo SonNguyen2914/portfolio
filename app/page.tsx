@@ -1,13 +1,14 @@
 import Image from "next/image";
 import trivelaShot from "../public/work/trivela.webp";
 import racetixShot from "../public/work/racetix.webp";
-import asteroidShot from "../public/work/asteroid.webp";
+import asteroidShot from "../public/work/asteroid-demo.webp";
+import Footer from "./Footer";
 import { CONTENTS, FEATURED, GITHUB, LEDGER, TOTAL, TRIVELA_URL, type LinkT } from "./site";
 
-const SHOTS = { racetix: racetixShot, asteroid: asteroidShot } as const;
+const SHOTS = { trivela: trivelaShot, racetix: racetixShot, asteroid: asteroidShot } as const;
 const SHOT_ALT: Record<string, string> = {
   racetix: "The RaceTix seat map during a live sale, with tickets left by price",
-  asteroid: "Scatter plot of closest-approach distances from the Monte Carlo runs",
+  asteroid: "The project's 3D demo: two sprays of simulated asteroids sweeping past Earth's orbit around the Sun",
 };
 
 function Arrow() {
@@ -42,7 +43,7 @@ export default function Home() {
       </header>
 
       <main id="top">
-        {/* 1 · WHO AND WHAT, with the whole list in view */}
+        {/* 1 · WHO AND WHAT, with every project in view as a picture */}
         <section className="hero">
           <div className="wrap hero-in">
             <div className="hero-copy enter">
@@ -61,8 +62,15 @@ export default function Home() {
               {CONTENTS.map((c) => (
                 <li key={c.href}>
                   <a href={c.href}>
-                    <span className="num">{c.n}</span>
-                    <span className="cname">{c.name}</span>
+                    {c.shot ? (
+                      <span className="thumb"><Image src={SHOTS[c.shot]} alt="" sizes="128px" /></span>
+                    ) : (
+                      <span className="thumb thumb-count" aria-hidden>+{LEDGER.length}</span>
+                    )}
+                    <span className="cmain">
+                      <span className="cname">{c.name}</span>
+                      <span className="cline">{c.line}</span>
+                    </span>
                     <span className="yr">{c.year}</span>
                   </a>
                 </li>
@@ -71,67 +79,76 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 2 · THE MAIN PROJECT, on the dark panel */}
+        {/* 2 · THE MAIN PROJECT, on the dark panel: heading across the top,
+            the picture large under it with the words beside it */}
         <section className="flag" id="trivela">
-          <div className="wrap flag-in">
-            <a className="shot shot-dark" href={TRIVELA_URL} aria-label="Open Trivela">
-              <Image src={trivelaShot} alt="Trivela's first screen: clubs and national teams plotted by rating" sizes="(min-width: 1000px) 56vw, 100vw" priority />
-            </a>
-            <div className="flag-copy">
-              <p className="meta">01 · 2026 · main project</p>
-              <h2>Trivela, a football research site</h2>
-              <p className="body">
-                Trivela reads every match in eleven football competitions against the real market:
-                before kickoff, in play, and after the whistle.
-              </p>
-              <ul className="points">
-                <li>Club and national teams, each on its own rating scale</li>
-                <li>Model output labelled shadow, never advice</li>
-                <li>Next.js in front, FastAPI and Postgres behind</li>
-              </ul>
-              <p className="acts">
-                <a className="btn" href={TRIVELA_URL}>Open Trivela <Arrow /></a>
-                <a className="link" href="https://github.com/SonNguyen2914/namson-dev">Read the code <Arrow /></a>
-              </p>
+          <div className="wrap flag-wrap">
+            <h2 className="flag-title">Trivela, a football research site</h2>
+            <div className="flag-in">
+              <a className="shot shot-dark" href={TRIVELA_URL} aria-label="Open Trivela">
+                <Image src={trivelaShot} alt="Trivela's first screen: clubs and national teams plotted by rating" sizes="(min-width: 1000px) 62vw, 100vw" priority />
+              </a>
+              <div className="flag-copy">
+                <div className="flag-intro">
+                  <p className="body">
+                    Trivela reads every match in eleven football competitions against the real market:
+                    before kickoff, in play, and after the whistle.
+                  </p>
+                  <p className="meta">01 · 2026 · main project</p>
+                </div>
+                <div className="flag-do">
+                  <ul className="points">
+                    <li>Club and national teams, each on its own rating scale</li>
+                    <li>Model output labelled shadow, never advice</li>
+                    <li>Next.js in front, FastAPI and Postgres behind</li>
+                  </ul>
+                  <p className="acts">
+                    <a className="btn" href={TRIVELA_URL}>Open Trivela <Arrow /></a>
+                    <a className="link" href="https://github.com/SonNguyen2914/namson-dev">Read the code <Arrow /></a>
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 3 · THREE MORE, each beside a picture of the real thing */}
-        <section className="work" id="work">
-          <div className="wrap">
-            <h2 className="sec">Course projects with something to open</h2>
-            {FEATURED.map((p, i) => (
-              <article className={`feat${i % 2 ? " flip" : ""}`} id={p.id} key={p.id}>
-                <div className={`shot${p.id === "asteroid" ? " shot-light" : " shot-dark"}`}>
-                  <Image src={SHOTS[p.id as keyof typeof SHOTS]} alt={SHOT_ALT[p.id]} sizes="(min-width: 1000px) 52vw, 100vw" />
-                </div>
+        {/* 3 · TWO COURSE PROJECTS, one screen each, picture on alternate sides */}
+        <section className="work" id="work" aria-label="Course projects">
+          {FEATURED.map((p, i) => (
+            <article className={`feat${i % 2 ? " alt" : " flip"}`} id={p.id} key={p.id}>
+              <div className="wrap feat-in">
+                <a className="shot shot-dark" href={p.links[0].href} aria-label={p.links[0].label}>
+                  <Image src={SHOTS[p.id as "racetix" | "asteroid"]} alt={SHOT_ALT[p.id]} sizes="(min-width: 1000px) 52vw, 100vw" />
+                </a>
                 <div className="feat-copy">
-                  <p className="meta">{String(i + 2).padStart(2, "0")} · {p.year} · {p.tag}</p>
-                  <h3>{p.name}</h3>
+                  <h2>{p.name}</h2>
                   <p className="body">{p.line}</p>
+                  <dl className="figs">
+                    {p.figs.map((f) => (
+                      <div key={f.n}><dt>{f.n}</dt><dd>{f.label}</dd></div>
+                    ))}
+                  </dl>
                   <ul className="points">{p.points.map((t) => <li key={t}>{t}</li>)}</ul>
                   <Links links={p.links} />
+                  <p className="meta">{String(i + 2).padStart(2, "0")} · {p.year} · {p.tag}</p>
                 </div>
-              </article>
-            ))}
-          </div>
+              </div>
+            </article>
+          ))}
         </section>
 
-        {/* 4 · THE REST, as one ledger */}
+        {/* 4 · THE REST, three across */}
         <section className="rest" id="other">
           <div className="wrap">
-            <h2 className="sec">Other</h2>
+            <h2 className="sec">Other projects</h2>
             <ul className="ledger">
               {LEDGER.map((p, i) => (
                 <li id={p.id} key={p.id}>
-                  <span className="num">{String(i + 2 + FEATURED.length).padStart(2, "0")}</span>
-                  <div className="l-main">
-                    <h3>{p.name}</h3>
-                    <p className="body">{p.line}</p>
-                  </div>
-                  <p className="meta l-meta">{p.year} · {p.tag}</p>
-                  <div className="l-links"><Links links={p.links} first="link" /></div>
+                  <p className="l-top"><span className="num">{String(i + 2 + FEATURED.length).padStart(2, "0")}</span><span className="num">{p.year}</span></p>
+                  <h3>{p.name}</h3>
+                  <p className="body">{p.line}</p>
+                  <p className="meta">{p.tag}</p>
+                  <Links links={p.links} first="link" />
                 </li>
               ))}
             </ul>
@@ -139,15 +156,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="foot">
-        <div className="wrap foot-in">
-          <p className="name">Son Nguyen</p>
-          <p className="foot-links">
-            <a className="link" href={GITHUB}>See the code on GitHub <Arrow /></a>
-          </p>
-          <p className="meta">Cal Poly Pomona · 2026</p>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }
