@@ -98,9 +98,9 @@ function compute(n: number, done: (r: Run) => void, alive: () => boolean) {
     for (let c = 1; c < n; c++) if (run.first[c] >= 0) run.soFar[run.first[c]]++;      // copy 0 is the measurement, not a copy
     for (let s = 1; s < S; s++) run.soFar[s] += run.soFar[s - 1];
     const total = run.soFar[S - 1];
-    if (total) {                                  // the pass: from the first 2% of the copies that come close to the last 2%
+    if (total) {                                  // the pass: from the first 8% of the copies that come close to the last 2%
       let a = 0, b = S - 1;
-      while (a < S - 1 && run.soFar[a] < total * 0.02) a++;
+      while (a < S - 1 && run.soFar[a] < total * 0.08) a++;
       while (b > a && run.soFar[b - 1] >= total * 0.98) b--;
       run.passA = a / (S - 1); run.passB = b / (S - 1);
     }
@@ -122,6 +122,13 @@ export default function AsteroidSim() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const N = 4000;                                // the same run on every screen, so every reader sees the same share
     let run: Run | null = null, alive = true, target = 0, cur = 0, loop = 0, W = 0, H = 0, dpr = 1;
+    /* THE SCENE OPENS AT THE PASS (Son, 2026-12-13): the cloud of copies arriving at the Earth's line, the first
+       few inside it. The half year before that, one dot stretching into an arc, is not shown. So the scroll runs
+       from the day the pass begins (`from`, set once the run knows it) to day 365. */
+    let from = 0.5, over = 0.66;
+    /* the pass itself takes the first 60% of the scroll, at about a day per 1% of it; the rest of the year,
+       the arc moving on round the Sun, takes the other 40% */
+    const when = (p: number) => { const q = clamp01(p); return q < 0.6 ? lerp(from, over, q / 0.6) : lerp(over, 1, (q - 0.6) / 0.4); };
     const hx = new Float32Array(N), hy = new Float32Array(N), state = new Uint8Array(N);   // 0 off screen, 1 drawn, 2 inside the line
     const stars = (() => { const r = normal(7); return Array.from({ length: 150 }, () => [Math.abs(r()) % 1, Math.abs(r() * 0.7) % 1, 0.25 + (Math.abs(r()) % 1) * 0.55, 0.5 + (Math.abs(r()) % 1) * 0.9]); })();
 
@@ -136,14 +143,12 @@ export default function AsteroidSim() {
       const R = run, f = clamp01(t) * (S - 1), s0 = Math.min(S - 2, Math.floor(f)), fr = f - s0;
       const X = (i: number, s: number) => R.x[i * S + s] / Q, Y = (i: number, s: number) => R.y[i * S + s] / Q;
       const exNow = lerp(R.ex[s0], R.ex[s0 + 1], fr), eyNow = lerp(R.ey[s0], R.ey[s0 + 1], fr);
-      // THE CAMERA: close on the Earth and the asteroid beside it; back to the whole orbit while the copies
-      // spread; in on the Earth for the pass itself (the run says when); back out for the whole arc at the end
-      const near = 1 - ease(span(t, 0.015, 0.16));
-      const pass = ease(span(t, R.passA - 0.15, R.passA - 0.03)) * (1 - ease(span(t, R.passB + 0.05, R.passB + 0.19)));
-      const wide = Math.max(0, 1 - near - pass);
+      // THE CAMERA: on the Earth for the pass (the scene opens there: see `from` below), then back out for
+      // the whole arc on its way round the Sun
+      const pass = 1 - ease(span(t, R.passB + 0.04, R.passB + 0.2));
       const rot = -0.42 + 0.3 * t;
-      const cxW = near * 0.95 + pass * exNow, cyW = pass * eyNow;
-      const spanW = Math.exp(near * Math.log(0.46) + pass * Math.log(0.4) + wide * Math.log(2.9));
+      const cxW = pass * exNow, cyW = pass * eyNow;
+      const spanW = Math.exp(pass * Math.log(0.4) + (1 - pass) * Math.log(2.9));
       const sc = Math.min(W / spanW, H / (spanW * TILT * 0.92));
       const cr = Math.cos(rot), sr = Math.sin(rot);
       const cxr = cxW * cr - cyW * sr, cyr = cxW * sr + cyW * cr;
@@ -217,20 +222,20 @@ export default function AsteroidSim() {
       loop = 0;
       cur += (target - cur) * 0.16;
       if (Math.abs(target - cur) < 0.0004) cur = target;
-      draw(cur);
+      draw(when(cur));
       if (cur !== target && alive) loop = requestAnimationFrame(tick);
     };
     const ask = () => { if (!loop && alive && run) loop = requestAnimationFrame(tick); };
     const onProgress = (e: Event) => { target = clamp01((e as CustomEvent<number>).detail); ask(); };
     host.addEventListener("scene-progress", onProgress);
-    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { size(); if (run) draw(cur); });
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { size(); if (run) draw(when(cur)); });
     ro?.observe(cv);
     size();
     // run it only when the scene is near
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      compute(N, (r) => { run = r; cur = target; size(); draw(cur); cv.classList.add("on"); cap.hidden = false; host.dataset.ready = ""; }, () => alive);
+      compute(N, (r) => { run = r; from = Math.max(0, r.passA - 0.004); over = Math.min(0.96, r.passB + 0.03); cur = target; size(); draw(when(cur)); cv.classList.add("on"); cap.hidden = false; host.dataset.ready = ""; }, () => alive);
     }, { rootMargin: "150% 0px 150% 0px" });
     io.observe(host);
     return () => { alive = false; io.disconnect(); ro?.disconnect(); host.removeEventListener("scene-progress", onProgress); if (loop) cancelAnimationFrame(loop); cv.classList.remove("on"); cap.hidden = true; delete host.dataset.ready; };
