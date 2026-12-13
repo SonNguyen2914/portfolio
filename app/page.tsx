@@ -3,7 +3,9 @@ import trivelaShot from "../public/work/trivela.webp";
 import racetixShot from "../public/work/racetix.webp";
 import asteroidShot from "../public/work/asteroid-demo.webp";
 import Footer from "./Footer";
+import AsteroidSim from "./AsteroidSim";
 import ScrollEffects from "./ScrollEffects";
+import TrivelaHero from "./trivela-hero/TrivelaHero";
 import { CONTENTS, GITHUB, LEDGER, SCENES, TOTAL, TRIVELA_URL, type LinkT, type Scene } from "./site";
 
 const SHOTS = { trivela: trivelaShot, racetix: racetixShot, asteroid: asteroidShot } as const;
@@ -27,6 +29,36 @@ function Links({ links, of, first = "btn" }: { links: LinkT[]; of: string; first
   );
 }
 
+/* RACETIX'S OWN LOGO, the one its site opens with: the ticket slides in
+   behind three streaks, the flag flickers and the X is drawn. The markup
+   and the timings are the site's (cs4310-ticketing web/public/index.html
+   and app.css); its letters are set in Manrope there, which this site
+   does not carry, so they are a picture of that same setting. It plays
+   when the scene arrives (app/scroll.ts adds `play`); without script or
+   with reduced motion it stands still. */
+function RaceTixLogo() {
+  const chk = [[180, 14], [192, 14], [186, 20], [198, 20], [180, 26], [192, 26], [186, 32], [198, 32], [180, 38], [192, 38], [186, 44], [198, 44]];
+  return (
+    <svg className="rt-logo" viewBox="0 0 220 64" aria-hidden focusable="false" data-play>
+      <g transform="skewX(-16)">
+        <g className="lg-lines">
+          <line x1="24" y1="20" x2="44" y2="20" />
+          <line x1="33" y1="32" x2="44" y2="32" opacity=".7" />
+          <line x1="30" y1="44" x2="44" y2="44" opacity=".4" />
+        </g>
+        <g className="lg-ticket">
+          <path d="M58 8H210a6 6 0 0 1 6 6V26a6 6 0 0 0 0 12V50a6 6 0 0 1-6 6H58a6 6 0 0 1-6-6V38a6 6 0 0 0 0-12V14a6 6 0 0 1 6-6Z" fill="#5b54e8" />
+          <line className="lg-perf" x1="174" y1="12" x2="174" y2="52" />
+          <g className="lg-chk" fill="#fff">{chk.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="6" height="6" />)}</g>
+          <image href="/work/racetix-wordmark.webp" x="62" y="16" width="90" height="30" />
+          <line className="lg-x1" x1="152.5" y1="29" x2="163.5" y2="39" />
+          <line className="lg-x2" x1="163.5" y1="29" x2="152.5" y2="39" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 /* A PROJECT AS A FULL-SCREEN SCENE. The stage is one screen: the
    project's own recording edge to edge on its own background, with the
    name over it. On a desktop the stage holds while the reader scrolls
@@ -42,12 +74,27 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
         <div className="scene-stage">
           <div className="scene-head">
             <p className="scene-kind">{s.kind}</p>
-            <h2 className="scene-title" id={`${s.id}-name`}>{s.name}</h2>
+            {s.id === "racetix" ? (
+              <h2 className="scene-title scene-title-logo" id={`${s.id}-name`}><span className="sr">{s.name}</span><RaceTixLogo /></h2>
+            ) : (
+              <h2 className="scene-title" id={`${s.id}-name`}>{s.name}</h2>
+            )}
             <p className="scene-tag">{s.tagline}</p>
           </div>
-          <a className="scene-media" href={s.links[0].href} tabIndex={-1} data-live={s.id} data-frames={s.frames}>
-            <Image src={SHOTS[s.id as keyof typeof SHOTS]} alt={s.alt} sizes="100vw" priority={first} />
-          </a>
+          {s.id === "asteroid" ? (
+            /* the asteroid project: its own simulation, run in the browser and moved by the scroll */
+            <div className="scene-media scene-media-sim" data-sim>
+              <Image src={SHOTS.asteroid} alt={s.alt} sizes="100vw" />
+              <AsteroidSim />
+            </div>
+          ) : s.frames ? (
+            <a className="scene-media" href={s.links[0].href} tabIndex={-1} data-live={s.id} data-frames={s.frames}>
+              <Image src={SHOTS[s.id as keyof typeof SHOTS]} alt={s.alt} sizes="100vw" priority={first} />
+            </a>
+          ) : (
+            /* Trivela: not a recording but the landing page's own first screen, live */
+            <div className="scene-media scene-media-live"><TrivelaHero /></div>
+          )}
         </div>
       </div>
       <div className="wrap scene-body">

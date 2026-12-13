@@ -20,7 +20,8 @@ export type Fig = { n: string; label: string };
 
 /** The three projects shown as full-screen scenes. `lede` marks its key
  *  phrases with ** **. `frames` and `ratio` describe the project's
- *  recording in public/work/live/<id>/{l,s}/NN.webp; `stage` is that
+ *  recording in public/work/live/<id>/{l,s}/NN.webp (0 frames: no
+ *  recording, the scene carries a live component instead); `stage` is that
  *  recording's own background colour, so the picture has no edge. */
 export type Scene = Project & {
   kind: string; tagline: string; lede: string;
@@ -48,15 +49,15 @@ export const SCENES: Scene[] = [
       { label: "Open Trivela", href: TRIVELA_URL },
       { label: "Read the code", href: "https://github.com/SonNguyen2914/namson-dev" },
     ],
-    frames: 64, ratio: 1600 / 938, stage: "#050507",
+    frames: 0, ratio: 1600 / 938, stage: "#050507",   // no recording: the scene shows Trivela's own first screen, live
     alt: "Trivela's first screen: clubs and national teams plotted by rating",
   },
   {
     id: "racetix",
     name: "RaceTix",
     year: "2026",
-    tag: "CS 4310 · team of three",
-    kind: "02 · 2026 · CS 4310 · team of three",
+    tag: "CS 4310",
+    kind: "02 · 2026 · CS 4310",
     tagline: "A concurrent ticketing server in C",
     line: "A concert ticketing server written in C11 with pthreads and atomics. The site runs the real binaries behind a live seat map.",
     lede: "A concert ticketing server written in **C11 with pthreads and atomics**. The site runs **the real binaries** behind a live seat map.",
@@ -90,8 +91,8 @@ export const SCENES: Scene[] = [
       { label: "See the results", href: "/asteroid" },
       { label: "Read the code", href: "https://github.com/SonNguyen2914/cuda-asteroid-simulation" },
     ],
-    frames: 64, ratio: 1.6, stage: "#060610",
-    alt: "The project's 3D demo: two sprays of simulated asteroids sweeping past Earth's orbit around the Sun",
+    frames: 0, ratio: 1.6, stage: "#060610",   // no recording: the scene runs the simulation itself (app/AsteroidSim.tsx)
+    alt: "The simulation: thousands of copies of one asteroid spread along its orbit around the Sun and sweep past the Earth",
   },
 ];
 

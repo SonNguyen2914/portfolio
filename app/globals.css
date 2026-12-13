@@ -168,7 +168,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .scene { background: var(--stage); color: var(--panel-ink-2); }
 .scene + .scene, #work > .scene { border-top: 1px solid var(--panel-line); }
 .scene :focus-visible { outline-color: var(--panel-accent); }
-.scene-stage { display: grid; justify-items: center; gap: clamp(40px, 7vh, 72px); padding-top: clamp(72px, 12vh, 128px); overflow: clip; }
+.scene-stage { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: clamp(40px, 7vh, 72px); padding-top: clamp(72px, 12vh, 128px); overflow: clip; }
 .scene-head { display: grid; justify-items: center; gap: 14px; padding-inline: var(--gut); text-align: center; }
 .scene-kind { font-family: var(--mono); font-size: 13px; letter-spacing: 0.02em; color: var(--panel-ink-2); }
 .scene-title { max-width: 13ch; font-size: clamp(3rem, 9vw, 8.5rem); line-height: 0.96; letter-spacing: -0.03em; color: var(--panel-ink); font-variation-settings: "opsz" 72; text-wrap: balance; }
@@ -191,11 +191,78 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .scene .points li { padding: 18px 0; font-size: clamp(1rem, 1.35vw, 1.2rem); }
 .scene-body .acts { justify-content: center; }
 
+/* RACETIX'S LOGO as the scene's name. The rules and timings are the
+   RaceTix site's own (web/public/app.css); `play` is added by script once
+   the reader has arrived at the scene. Without script the logo simply stands. */
+.scene-title-logo { max-width: none; line-height: 0; }
+.rt-logo { display: block; width: clamp(260px, 44vw, 720px); height: auto; overflow: visible; }
+.rt-logo .lg-lines line { stroke: #5b54e8; stroke-width: 5; stroke-linecap: round; }
+.rt-logo .lg-perf { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 3 4; opacity: 0.6; }
+.rt-logo .lg-x1, .rt-logo .lg-x2 { stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 16; }
+.rt-logo .lg-x1 { stroke: #fff; }
+.rt-logo .lg-x2 { stroke: #1d1a4d; }
+/* script arms it (unseen) until the reader has arrived, then adds `play` */
+.rt-logo.armed:not(.play) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .rt-logo.play .lg-lines line { animation: lg-streak 0.45s ease-out both; }
+  .rt-logo.play .lg-lines line:nth-child(2) { animation-delay: 0.08s; }
+  .rt-logo.play .lg-lines line:nth-child(3) { animation-delay: 0.16s; }
+  .rt-logo.play .lg-ticket { animation: lg-in 0.62s cubic-bezier(0.2, 1.25, 0.35, 1) 0.08s both; }
+  .rt-logo.play .lg-chk rect { animation: lg-flag 0.5s ease-in-out 0.62s both; }
+  .rt-logo.play .lg-chk rect:nth-child(odd) { animation-delay: 0.76s; }
+  .rt-logo.play .lg-x1 { animation: lg-draw 0.2s ease-out 0.86s both; }
+  .rt-logo.play .lg-x2 { animation: lg-draw 0.2s ease-out 1.04s both; }
+}
+@keyframes lg-in { from { transform: translateX(-340px); opacity: 0; } 55% { opacity: 1; } }
+@keyframes lg-streak { from { transform: translateX(60px); opacity: 0; } }
+@keyframes lg-flag { 0% { opacity: 0; } 40% { opacity: 1; } 70% { opacity: 0.2; } 100% { opacity: 1; } }
+@keyframes lg-draw { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+
+/* TRIVELA'S SCENE carries the landing page's own first screen, live
+   (app/trivela-hero). `.tv` gives it the tokens it reads on Trivela's own
+   pages; they are that product's colours, not this site's palette. */
+@font-face { font-family: "Archivo Variable"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
+  src: url(/fonts/archivo-latin-ext-wdth-normal.woff2) format("woff2-variations");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Archivo Variable"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
+  src: url(/fonts/archivo-latin-wdth-normal.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+.tv {
+  --bs-bg: #050507; --bs-elev: #0b0b10; --bs-elev2: #121218;
+  --ink-hi: #f5f5f7; --ink-mid: #a2a2ab; --ink-low: #797983; --ink-faint: #5d5d67;
+  --line: rgba(255, 255, 255, 0.07); --line-strong: rgba(255, 255, 255, 0.16);
+  --brand: #f5c542; --accent: #f5c542; --neg: #f87171;
+  --lg-mls: #53c8f5; --lg-epl: #a78bfa; --lg-laliga: #ff7a70; --lg-ligamx: #5fe0a0; --lg-cup: #f5c542; --lg-ucl: #f174cc;
+  --lg-bundesliga: #35b9dd; --lg-seriea: #7bd943; --lg-ligue1: #c86ef5; --lg-eredivisie: #ff7a2e; --lg-eflcup: #0e9cfb;
+  --lg-unl: #8192fd; --lg-cnl: #ed5edf; --lg-afcon: #e699cc; --lg-uel: #2eac1e;
+  --font-archivo: "Archivo Variable", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --tap-floor: 44px; --topbar-h: 65px;
+  min-height: 0 !important; width: 100%; text-align: left; line-height: 1.5; font-size: 16px;
+}
+.tv :focus-visible { outline: 2px solid var(--ink-hi); outline-offset: 2px; border-radius: 4px; }
+.scene-media-live { width: 100% !important; min-width: 0; aspect-ratio: auto !important; justify-self: stretch; }
+/* THE ASTEROID SCENE runs the project's simulation on a canvas over the
+   still picture (app/AsteroidSim.tsx). It takes the whole width, and the
+   whole stage where the stage holds; one line under it says what the
+   reader is looking at, in that run's own numbers. */
+.scene-media-sim { width: 100% !important; aspect-ratio: 16 / 10 !important; overflow: hidden; }
+.scene-media-sim canvas.sim { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 320ms ease; }
+.scene-media-sim canvas.sim.on { opacity: 1; }
+.sim-note { position: absolute; left: var(--gut); right: var(--gut); bottom: 20px; z-index: 1; display: grid; gap: 4px; font-family: var(--mono); font-size: 13px; line-height: 1.5; letter-spacing: 0.01em; color: var(--panel-ink); text-wrap: balance; }
+.sim-note span { color: var(--panel-ink-2); }
+/* on a narrow screen the line sits under the picture, not on it */
+@media (max-width: 699px) {
+  .scene-media-sim { display: grid; aspect-ratio: auto !important; overflow: visible; }
+  .scene-media-sim img, .scene-media-sim canvas.sim { grid-area: 1 / 1; position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; }
+  .sim-note { grid-area: 2 / 1; position: static; padding: 14px var(--gut) 0; }
+}
+html[data-pin="on"] .scene-media-sim { height: 100%; aspect-ratio: auto !important; justify-self: stretch; }
+
 /* WHERE THE STAGE HOLDS (script sets data-pin on <html>: a desktop, motion
    allowed). The track is a screen and a half taller than the stage; the
    stage stays parked under the top bar while the reader scrolls through
    it, the name over the picture. */
-html[data-pin="on"] .scene-track { height: calc(250vh - 65px); height: calc(100svh - 65px + 150vh); }
+html[data-pin="on"] .scene-track { height: calc(100vh - 65px + var(--hold, 150vh)); height: calc(100svh - 65px + var(--hold, 150vh)); }
 html[data-pin="on"] .scene-stage { position: sticky; top: 65px; height: calc(100vh - 65px); height: calc(100svh - 65px); padding: 0; gap: 0; place-items: center; }
 html[data-pin="on"] .scene-head, html[data-pin="on"] .scene-media { grid-area: 1 / 1; }
 html[data-pin="on"] .scene-head { z-index: 1; pointer-events: none; will-change: transform, opacity; }

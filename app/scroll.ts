@@ -7,10 +7,14 @@
 //           of scroll (public/work/live/<id>/{l,s}/NN.webp), drawn over
 //           the still picture. Where the stage does not hold (a phone, a
 //           short window) the recording plays as the picture crosses the
-//           screen.
+//           screen. Trivela's scene carries no recording but that page's
+//           own first screen, live; there the scroll presses its switch:
+//           All, then the Premier League, then La Liga.
 //   reveal  words arrive as they enter: 30px up and into view, by their
 //           own position on the screen, not by a timer. Once shown they
 //           stay shown.
+//   play    a block with its own entrance (RaceTix's logo) plays it each
+//           time it comes onto the screen.
 //   tone    the top bar turns dark while a dark section is under it.
 //
 // THE RESTING STATE IS THE VISIBLE ONE. Nothing is hidden by CSS or by the
@@ -145,7 +149,7 @@ function reveal(): () => void {
 function scene(track: HTMLElement, pinned: boolean): () => void {
   const stage = track.querySelector<HTMLElement>(".scene-stage");
   const head = track.querySelector<HTMLElement>(".scene-head");
-  const media = track.querySelector<HTMLElement>("[data-live]");
+  const media = track.querySelector<HTMLElement>(".scene-media");
   if (!stage || !head || !media) return () => {};
   const name = media.dataset.live, n = Number(media.dataset.frames);
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -199,12 +203,38 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
     io.observe(stage);
   }
 
+  /* A SCENE WITH NO RECORDING carries a live block with a switch (Trivela's
+     own first screen: its competitions). The scroll picks from the switch,
+     in order, by pressing the block's own keys: All, then the first
+     competition, then the second. The block animates the change itself.
+     The first press also ends the block's own five-second cycle, so the
+     scroll and a timer never pull against each other. */
+  const keys = play ? [] : all('[role="tab"]', media).slice(0, 3);
+  /* or a live picture that takes its moment from the scroll (the asteroid
+     simulation): it is told how far through its scene the reader is */
+  const sim = media.hasAttribute("data-sim");
+  const tell = (t: number) => media.dispatchEvent(new CustomEvent("scene-progress", { detail: t }));
+  let picked = -1;
+  const pick = (i: number) => {
+    if (!keys.length || i === picked) return;
+    picked = i;
+    keys[Math.min(i, keys.length - 1)].click();
+  };
+
   let travel = 1;
   const off = register({
     last: NaN,
     measure: () => { travel = Math.max(1, track.offsetHeight - stage.offsetHeight); },
     read: () => {
       if (pinned) return clamp01((BAR - track.getBoundingClientRect().top) / travel);
+      if (sim) {                                      // a live picture: from its foot reaching the screen's foot to its top reaching the bar
+        const r = media.getBoundingClientRect(), from = window.innerHeight - r.height;
+        return clamp01((from - r.top) / Math.max(120, from - BAR));
+      }
+      if (keys.length) {                              // a live block: as its switch travels from 72% down the screen to 22%
+        const vh = window.innerHeight;
+        return clamp01((vh * 0.72 - keys[0].getBoundingClientRect().top) / (vh * 0.5));
+      }
       // from the picture being whole on screen (its foot at the screen's foot) to its top reaching the bar
       const r = media.getBoundingClientRect(), from = window.innerHeight - r.height;
       return clamp01((from - r.top) / Math.max(120, from - BAR));
@@ -214,26 +244,65 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
         const out = easeInOut(span(p, 0.05, 0.2));    // the name gives way…
         head.style.opacity = (1 - out).toFixed(3);
         head.style.transform = `translate3d(0,${(-32 * out).toFixed(1)}px,0)`;
-        head.style.visibility = out >= 1 ? "hidden" : "";
         const lit = easeInOut(span(p, 0.03, 0.22));   // …as the picture comes up to full
         media.style.opacity = lerp(0.3, 1, lit).toFixed(3);
         media.style.transform = `scale(${lerp(1.06, 1, lit).toFixed(4)})`;
         media.style.filter = lit >= 1 ? "" : `blur(${(10 * (1 - lit)).toFixed(1)}px)`;   // soft behind the name, sharp when it plays
-        seek(span(p, 0.14, 0.97) * (n - 1));
-      } else {
+        if (play) seek(span(p, 0.14, 0.97) * (n - 1));
+        else if (sim) tell(span(p, 0.14, 0.97));
+        else pick(p < 0.44 ? 0 : p < 0.72 ? 1 : 2);
+      } else if (play) {
         seek(p * (n - 1));
+      } else if (sim) {
+        tell(p);
+      } else {
+        pick(p < 0.34 ? 0 : p < 0.67 ? 1 : 2);
       }
     },
   });
+  /* a keyboard reader who tabs into a live block while the name is still
+     over it is taken to where the block is lit: focus never sits on
+     something dimmed */
+  const onFocus = () => {
+    if (!pinned || track.getBoundingClientRect().top < BAR - travel * 0.24) return;
+    window.scrollTo({ top: window.scrollY + track.getBoundingClientRect().top - BAR + travel * 0.3, behavior: "instant" });
+  };
+  media.addEventListener("focusin", onFocus);
   return () => {
     off();
+    media.removeEventListener("focusin", onFocus);
     stopped = true;
     io?.disconnect();
     if (loop) cancelAnimationFrame(loop);
     canvas.remove();
-    head.style.opacity = ""; head.style.transform = ""; head.style.visibility = "";
+    head.style.opacity = ""; head.style.transform = "";
     media.style.opacity = ""; media.style.transform = ""; media.style.filter = "";
   };
+}
+
+// ── play ────────────────────────────────────────────────────────────
+/* `data-play` on something with its own entrance (RaceTix's logo). It
+   waits, unseen, until the reader has arrived: its middle within the
+   upper 62% of the screen, which on a held stage is the moment the stage
+   parks. Then the class `play` runs the entrance. Once it has left the
+   screen it waits again, so it plays on the next visit too. */
+function playOnArrival(): () => void {
+  const offs = all("[data-play]").map((el) => {
+    el.classList.add("armed");
+    let on = 0;
+    return register({
+      last: NaN,
+      measure: () => {},
+      read: () => {
+        const r = el.getBoundingClientRect(), vh = window.innerHeight;
+        if (r.bottom <= 0 || r.top >= vh) on = 0;                    // gone: wait again
+        else if (r.top + r.height / 2 <= vh * 0.62 && r.top >= 0) on = 1;   // arrived
+        return on;
+      },
+      draw: (v) => el.classList.toggle("play", v === 1),
+    });
+  });
+  return () => { offs.forEach((f) => f()); all("[data-play]").forEach((el) => el.classList.remove("armed", "play")); };
 }
 
 // ── start ───────────────────────────────────────────────────────────
@@ -258,7 +327,7 @@ function setup(): () => void {
   const tracks = all("[data-scene]");
   const pinned = tracks.length > 0 && window.matchMedia(PIN).matches;
   hold(pinned);                                       // first: it changes the page's height
-  const offs = [...tracks.map((t) => scene(t, pinned)), reveal()];
+  const offs = [...tracks.map((t) => scene(t, pinned)), reveal(), playOnArrival()];
   return () => { offs.forEach((f) => f()); hold(false); };
 }
 
