@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "./Footer";
+import ScrollEffects from "./ScrollEffects";
 import { GITHUB } from "./site";
 
 export const metadata: Metadata = { title: "Page not found · Son Nguyen" };
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Page not found · Son Nguyen" };
 export default function NotFound() {
   return (
     <>
-      <header className="top">
+      <header className="top" data-top>
         <div className="wrap top-in">
           <Link className="name" href="/">Son Nguyen</Link>
           <nav aria-label="Sections">
@@ -33,6 +34,7 @@ export default function NotFound() {
         </section>
       </main>
       <Footer />
+      <ScrollEffects />
     </>
   );
 }

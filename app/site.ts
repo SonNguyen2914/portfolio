@@ -18,15 +18,48 @@ export type Project = {
 
 export type Fig = { n: string; label: string };
 
-/** The two course projects shown large, each with a picture of the real
- *  thing and its two headline figures. */
-export const FEATURED: (Project & { figs: Fig[]; points: string[] })[] = [
+/** The three projects shown as full-screen scenes. `lede` marks its key
+ *  phrases with ** **. `frames` and `ratio` describe the project's
+ *  recording in public/work/live/<id>/{l,s}/NN.webp; `stage` is that
+ *  recording's own background colour, so the picture has no edge. */
+export type Scene = Project & {
+  kind: string; tagline: string; lede: string;
+  figs: Fig[]; points: string[];
+  frames: number; ratio: number; stage: string; alt: string;
+};
+
+export const SCENES: Scene[] = [
+  {
+    id: "trivela",
+    name: "Trivela",
+    year: "2026",
+    tag: "main project",
+    kind: "01 · 2026 · main project",
+    tagline: "A football research site",
+    line: "Trivela reads every match in eleven football competitions against the real market: before kickoff, in play, and after the whistle.",
+    lede: "Trivela reads **every match in eleven football competitions** against the real market: before kickoff, in play, and after the whistle.",
+    figs: [],
+    points: [
+      "Club and national teams, each on its own rating scale",
+      "Model output labelled shadow, never advice",
+      "Next.js in front, FastAPI and Postgres behind",
+    ],
+    links: [
+      { label: "Open Trivela", href: TRIVELA_URL },
+      { label: "Read the code", href: "https://github.com/SonNguyen2914/namson-dev" },
+    ],
+    frames: 64, ratio: 1600 / 938, stage: "#050507",
+    alt: "Trivela's first screen: clubs and national teams plotted by rating",
+  },
   {
     id: "racetix",
     name: "RaceTix",
     year: "2026",
     tag: "CS 4310 · team of three",
+    kind: "02 · 2026 · CS 4310 · team of three",
+    tagline: "A concurrent ticketing server in C",
     line: "A concert ticketing server written in C11 with pthreads and atomics. The site runs the real binaries behind a live seat map.",
+    lede: "A concert ticketing server written in **C11 with pthreads and atomics**. The site runs **the real binaries** behind a live seat map.",
     figs: [
       { n: "50,000", label: "buyers in one sale rush" },
       { n: "20,276", label: "seats on the live map" },
@@ -36,13 +69,18 @@ export const FEATURED: (Project & { figs: Fig[]; points: string[] })[] = [
       { label: "Open RaceTix", href: "https://cs4310.namson.dev" },
       { label: "Read the code", href: "https://github.com/SonNguyen2914/cs4310-ticketing" },
     ],
+    frames: 48, ratio: 2, stage: "#0c0d10",
+    alt: "The RaceTix seat map during a live sale, with tickets left by price",
   },
   {
     id: "asteroid",
     name: "Asteroid orbit simulation",
     year: "2026",
     tag: "CS 4220 GPU Computing",
+    kind: "03 · 2026 · CS 4220 GPU Computing",
+    tagline: "Monte Carlo orbits on a GPU",
     line: "Monte Carlo asteroid orbit propagation on the GPU, with a neural network surrogate for the orbit step.",
+    lede: "Monte Carlo asteroid orbit propagation **on the GPU**, with a **neural network surrogate** for the orbit step.",
     figs: [
       { n: "125×", label: "faster than the CPU" },
       { n: "0.36 s", label: "for one million orbits" },
@@ -52,6 +90,8 @@ export const FEATURED: (Project & { figs: Fig[]; points: string[] })[] = [
       { label: "See the results", href: "/asteroid" },
       { label: "Read the code", href: "https://github.com/SonNguyen2914/cuda-asteroid-simulation" },
     ],
+    frames: 64, ratio: 1.6, stage: "#060610",
+    alt: "The project's 3D demo: two sprays of simulated asteroids sweeping past Earth's orbit around the Sun",
   },
 ];
 
@@ -83,12 +123,8 @@ export const LEDGER: Project[] = [
   },
 ];
 
-/** Frames in each project's recording (public/work/live/<id>/00.webp and up):
- *  the pictures play through them as the reader scrolls. */
-export const LIVE_FRAMES = 36;
-
 /** How many projects the page holds in all. */
-export const TOTAL = 1 + FEATURED.length + LEDGER.length;
+export const TOTAL = SCENES.length + LEDGER.length;
 
 /** The contents list on the first screen: the main three, each with a
  *  small picture and one line, and the rest as one "Other" row. */

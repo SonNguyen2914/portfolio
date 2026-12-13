@@ -6,17 +6,17 @@ import { GITHUB, TRIVELA_URL } from "./site";
    markup works from / and from /asteroid. */
 export default function Footer() {
   return (
-    <footer className="foot">
+    <footer className="foot" data-dark>
       <div className="wrap">
         <div className="foot-in">
-          <div className="foot-copy" data-rise-group="children">
+          <div className="foot-copy" data-reveal="children">
             <p className="foot-name">Son Nguyen</p>
             <p className="body">Computer science at Cal Poly Pomona. Most of this code is public on GitHub.</p>
             <p className="acts">
               <a className="btn" href={GITHUB}>See the code on GitHub <span className="arr" aria-hidden>→</span></a>
             </p>
           </div>
-          <ul className="foot-list" aria-label="Main projects" data-rise-group="children">
+          <ul className="foot-list" aria-label="Main projects" data-reveal="children">
             <li><a href={TRIVELA_URL}><span>Trivela</span><span className="arr" aria-hidden>→</span></a></li>
             <li><Link href="/#racetix"><span>RaceTix</span><span className="arr" aria-hidden>→</span></Link></li>
             <li><Link href="/asteroid"><span>Asteroid orbit simulation</span><span className="arr" aria-hidden>→</span></Link></li>

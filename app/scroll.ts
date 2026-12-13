@@ -1,25 +1,26 @@
-// SCROLL EFFECTS — the same three the Trivela landing page uses, ported
-// from its lib/useScrollScene.ts and components/landing/useRise.ts:
+// SCROLL EFFECTS. One motion at a time, tied to the scroll position.
 //
-//   rise    still blocks rise once, in turn (24px, 120ms apart), as their
-//           group crosses 15% up the screen.
-//   unfold  a picture unfolds from its top edge while it crosses the
-//           reading zone. Scrubbed by the scroll position, not pinned.
-//   pin     the main project holds for one screen of scroll: its picture
-//           starts larger and centred, settles into its column, and the
-//           heading and the words arrive after it.
-//   live    a picture plays while the reader scrolls through it: a short
-//           recording of the real project (public/work/live/<name>/NN.webp),
-//           one frame per step of scroll, drawn over the still picture.
+//   scene   a project's stage. On a desktop it holds under the top bar
+//           while the reader scrolls a screen and a half: the project's
+//           name sits over a dimmed picture, gives way, and the picture
+//           plays: a recording of the real project, one frame per step
+//           of scroll (public/work/live/<id>/{l,s}/NN.webp), drawn over
+//           the still picture. Where the stage does not hold (a phone, a
+//           short window) the recording plays as the picture crosses the
+//           screen.
+//   reveal  words arrive as they enter: 30px up and into view, by their
+//           own position on the screen, not by a timer. Once shown they
+//           stay shown.
+//   tone    the top bar turns dark while a dark section is under it.
 //
 // THE RESTING STATE IS THE VISIBLE ONE. Nothing is hidden by CSS or by the
-// server: script arms a block only when motion is allowed and the block
-// has not been seen yet, so a reader without script or with reduced
-// motion gets the whole page, still.
+// server: script moves a block only when motion is allowed, so a reader
+// without script or with reduced motion gets the whole page, still.
 //
-// ONE FRAME FOR EVERY SCENE, READS BEFORE WRITES: all scenes share one
+// ONE FRAME FOR EVERYTHING, READS BEFORE WRITES: every scene shares one
 // passive scroll listener and one animation frame; the frame reads every
-// rect first, then draws only the scenes whose progress changed.
+// rect first, then draws only what changed. (The scheduler is the Trivela
+// landing page's, lib/useScrollScene.ts.)
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** progress through [a, b] of an outer progress p, clamped */
@@ -62,247 +63,216 @@ function register(sc: Scene) {
 
 const BAR = 65;                                       // the sticky top bar
 const RM = "(prefers-reduced-motion: reduce)";
-/* the pinned scene needs a screen that can hold a stage */
-const PIN = "(min-width: 1024px) and (min-height: 620px)";
+/* a stage holds only on a screen that can hold it */
+const PIN = "(min-width: 1000px) and (min-height: 620px)";
+const all = (q: string, root: ParentNode = document) => [...root.querySelectorAll<HTMLElement>(q)];
 
-// ── rise ────────────────────────────────────────────────────────────
-/* A block marked `data-rise-group` holds elements marked `data-rise`
-   (or, with the value "children", its own children). A group already on
-   screen at load is left alone; one marked `data-rise-skip` belongs to a
-   pinned scene. Each group rises once per visit. */
-function rise(): () => void {
-  if (typeof IntersectionObserver === "undefined") return () => {};
-  const armed: HTMLElement[] = [];
-  const items = (g: HTMLElement) => {
-    const list = g.dataset.riseGroup === "children"
-      ? ([...g.children] as HTMLElement[])
-      : [...g.querySelectorAll<HTMLElement>("[data-rise]")];
-    return g.hasAttribute("data-rise") ? [g, ...list] : list;
-  };
-  /* a keyboard reader who tabs into a block that has not risen yet gets
-     it at once, without the wait: focus never sits on something unseen */
-  const onFocus = (ev: FocusEvent) => {
-    const g = (ev.target as HTMLElement | null)?.closest?.<HTMLElement>("[data-rise-group]");
-    if (!g || g.hasAttribute("data-risen") || g.hasAttribute("data-rise-skip")) return;
-    g.dataset.risen = "";
-    items(g).forEach((el) => el.classList.remove("rise-armed", "rise-in"));
-    io.unobserve(g);
-  };
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const g = e.target as HTMLElement;
-    if (g.hasAttribute("data-risen")) return;
-    g.dataset.risen = "";
-    items(g).forEach((el) => {
-      el.classList.add("rise-in");
-      el.classList.remove("rise-armed");
-      const done = (ev: TransitionEvent) => {         // a child's own hover transition also bubbles here
-        if (ev.target !== el) return;
-        el.classList.remove("rise-in");
-        el.removeEventListener("transitionend", done);
-      };
-      el.addEventListener("transitionend", done);
-    });
-    io.unobserve(g);
-  }), { rootMargin: "0px 0px -15% 0px", threshold: 0 });
-  document.querySelectorAll<HTMLElement>("[data-rise-group]").forEach((g) => {
-    if (g.hasAttribute("data-rise-skip") || g.hasAttribute("data-risen")) return;
-    if (g.getBoundingClientRect().top < innerHeight * 0.85) { g.dataset.risen = ""; return; }   // seen already: leave it at rest
-    items(g).forEach((el, i) => {
-      el.style.setProperty("--d", `${(i * 0.12).toFixed(2)}s`);
-      el.classList.add("rise-armed");
-      armed.push(el);
-    });
-    io.observe(g);
+// ── tone ────────────────────────────────────────────────────────────
+/* Sections marked `data-dark` turn the top bar dark while they are under
+   it. Not motion: it runs for every reader. */
+function tone(): () => void {
+  const bar = document.querySelector<HTMLElement>("[data-top]");
+  const darks = all("[data-dark]");
+  if (!bar || !darks.length) return () => {};
+  const off = register({
+    last: NaN,
+    measure: () => {},
+    read: () => (darks.some((d) => { const r = d.getBoundingClientRect(); return r.top < BAR + 1 && r.bottom > BAR + 1; }) ? 1 : 0),
+    draw: (on) => { if (on) bar.dataset.tone = "dark"; else delete bar.dataset.tone; },
   });
-  document.addEventListener("focusin", onFocus);
-  return () => {
-    io.disconnect();
-    document.removeEventListener("focusin", onFocus);
-    armed.forEach((el) => el.classList.remove("rise-armed", "rise-in"));
-  };
+  return () => { off(); delete bar.dataset.tone; };
 }
 
-// ── unfold ──────────────────────────────────────────────────────────
-/* p runs 0→1 as the picture's top travels from 98% to 35% of the screen
-   height. The room outside the box is kept for the picture's shadow. */
-function unfold(el: HTMLElement): () => void {
+// ── reveal ──────────────────────────────────────────────────────────
+/* `data-reveal` on a block, or `data-reveal="children"` for each of its
+   children. A block's progress runs 0→1 as its top travels from the
+   bottom edge of the screen to 24% above it. */
+function reveal(): () => void {
+  const items = all("[data-reveal]").flatMap((g) => (g.dataset.reveal === "children" ? ([...g.children] as HTMLElement[]) : [g]));
+  if (!items.length) return () => {};
+  const shown = new Map<HTMLElement, number>(), moved = new Map<HTMLElement, number>(), want = new Map<HTMLElement, number>();
+  const paint = (el: HTMLElement, t: number) => {
+    const y = 30 * (1 - t);
+    moved.set(el, y);
+    if (t >= 1) { el.style.opacity = ""; el.style.transform = ""; el.style.willChange = ""; return; }
+    el.style.opacity = t.toFixed(3);
+    el.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
+    el.style.willChange = "transform, opacity";
+  };
   const off = register({
     last: NaN,
     measure: () => {},
     read: () => {
       const vh = window.innerHeight;
-      return clamp01((vh * 0.98 - el.getBoundingClientRect().top) / (vh * (0.98 - 0.35)));
+      let sum = 0;
+      for (const el of items) {
+        const done = shown.get(el) ?? 0;
+        if (done >= 1) { sum += 1; continue; }
+        const top = el.getBoundingClientRect().top - (moved.get(el) ?? 0);   // where it rests, without our own offset
+        const t = Math.max(done, easeOut(clamp01((vh * 0.99 - top) / (vh * 0.24))));
+        want.set(el, t);
+        sum += t;
+      }
+      return sum;
     },
-    draw: (p) => {
-      const u = easeInOut(span(p, 0, 0.7));
-      el.style.clipPath = u >= 1 ? "" : `inset(-80px -80px calc(${((1 - u) * 100).toFixed(2)}% - ${(u * 80).toFixed(1)}px) -80px)`;
+    draw: () => {
+      for (const el of items) {
+        const t = want.get(el);
+        if (t === undefined || t === shown.get(el)) continue;
+        shown.set(el, t);
+        paint(el, t);
+      }
     },
   });
-  return () => { off(); el.style.clipPath = ""; };
-}
-
-// ── live ────────────────────────────────────────────────────────────
-/* `data-live="<name>"` and `data-frames="<count>"` on a picture's frame.
-   The frames load only when the picture is within a screen of the
-   window, a few at a time; until one is in, the still picture shows.
-   The frame follows the scroll: through the pinned scene for the main
-   project while it is pinned, otherwise from the picture entering the
-   bottom of the screen to its leaving the top. */
-function live(el: HTMLElement): () => void {
-  const name = el.dataset.live, n = Number(el.dataset.frames);
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (!name || !(n > 1) || conn?.saveData || typeof IntersectionObserver === "undefined") return () => {};
-  const canvas = document.createElement("canvas");
-  canvas.className = "live";
-  canvas.setAttribute("aria-hidden", "true");
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return () => {};
-  el.appendChild(canvas);
-  const frames: (HTMLImageElement | null)[] = Array(n).fill(null);
-  let next = 0, busy = 0, started = false, stopped = false, shown = -1;
-  const sec = el.closest<HTMLElement>("#trivela"), stage = sec?.querySelector<HTMLElement>(".flag-stage");
-  const sc: Scene = {
-    last: NaN,
-    measure: () => {},
-    read: () => {                                     // the frame wanted, as a whole number
-      let p: number;
-      if (sec && stage && document.documentElement.dataset.pin === "on") {
-        p = clamp01((BAR - sec.getBoundingClientRect().top) / Math.max(1, sec.offsetHeight - stage.offsetHeight));
-      } else {
-        const r = el.getBoundingClientRect(), vh = window.innerHeight;
-        p = clamp01((vh * 0.9 - r.top) / (vh * 0.8 + r.height));
-      }
-      return Math.round(p * (n - 1));
-    },
-    draw: (want) => {
-      let best = -1;                                  // the nearest frame that has arrived
-      for (let d = 0; d < n && best < 0; d++) {
-        if (frames[want - d]) best = want - d; else if (frames[want + d]) best = want + d;
-      }
-      if (best < 0 || best === shown) return;
-      const img = frames[best]!;
-      if (canvas.width !== img.naturalWidth) { canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; }
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      shown = best;
-      canvas.classList.add("on");
-    },
+  /* a keyboard reader who tabs to something not yet revealed gets it at
+     once: focus never sits on something unseen */
+  const onFocus = (ev: FocusEvent) => {
+    const t = ev.target as HTMLElement | null;
+    for (const el of items) if (t && el.contains(t) && (shown.get(el) ?? 0) < 1) { shown.set(el, 1); want.set(el, 1); paint(el, 1); }
   };
-  const pump = () => {
-    while (!stopped && busy < 4 && next < n) {
-      const i = next++, img = new Image();
-      busy++;
-      img.decoding = "async";
-      img.onload = img.onerror = () => {
-        busy--;
-        if (img.naturalWidth) { frames[i] = img; sc.last = NaN; ask(); }
-        pump();
-      };
-      img.src = `/work/live/${name}/${String(i).padStart(2, "0")}.webp`;
-    }
-  };
-  const io = new IntersectionObserver((es) => {
-    if (started || !es.some((e) => e.isIntersecting)) return;
-    started = true; io.disconnect(); pump();
-  }, { rootMargin: "100% 0px 100% 0px" });
-  io.observe(el);
-  const off = register(sc);
-  return () => { stopped = true; io.disconnect(); off(); canvas.remove(); };
-}
-
-// ── pin ─────────────────────────────────────────────────────────────
-function pin(): () => void {
-  const sec = document.getElementById("trivela");
-  const stage = sec?.querySelector<HTMLElement>(".flag-stage");
-  const wrap = sec?.querySelector<HTMLElement>(".flag-wrap");
-  const shot = sec?.querySelector<HTMLElement>(".shot");
-  const parts = sec ? [".flag-title", ".flag-intro", ".flag-do"].map((q) => sec.querySelector<HTMLElement>(q)) : [];
-  if (!sec || !stage || !wrap || !shot || parts.some((x) => !x) || !window.matchMedia(PIN).matches) return () => {};
-  /* the settled scene has to fit one screen, or pinning would cut it */
-  const cs = getComputedStyle(stage);
-  const room = window.innerHeight - BAR - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  if (wrap.offsetHeight > room + 1) return () => {};
-
-  const root = document.documentElement;
-  const groups = [...sec.querySelectorAll<HTMLElement>("[data-rise-group]")];
-  /* SWITCHING THE PIN ON makes the section one screen taller. A reader
-     who is already past it (a link to a later project) keeps their place. */
-  const hold = (on: boolean) => {
-    const next = sec.nextElementSibling as HTMLElement | null;
-    const before = next ? next.getBoundingClientRect().top : Infinity;
-    root.style.overflowAnchor = "none";
-    if (on) root.dataset.pin = "on"; else delete root.dataset.pin;
-    if (next && before < window.innerHeight) {
-      const delta = next.getBoundingClientRect().top - before;
-      if (delta) window.scrollTo({ top: window.scrollY + delta, behavior: "instant" });
-    }
-    root.style.overflowAnchor = "";
-  };
-  hold(true);
-  groups.forEach((g) => g.setAttribute("data-rise-skip", ""));
-
-  let dx0 = 0, dy0 = 0, S0 = 1.4, travel = 1, lastP = 1;
-  const clear = () => {
-    shot.style.transform = "";
-    parts.forEach((el) => { el!.style.opacity = ""; el!.style.transform = ""; });
-  };
-  const off = register({
-    last: NaN,
-    measure: () => {
-      clear();
-      const sr = stage.getBoundingClientRect(), pr = shot.getBoundingClientRect();
-      dx0 = sr.left + sr.width / 2 - (pr.left + pr.width / 2);
-      dy0 = sr.top + sr.height / 2 - (pr.top + pr.height / 2);
-      S0 = Math.max(1, Math.min(1.4, (sr.width - 64) / pr.width, (sr.height - 48) / pr.height));
-      travel = Math.max(1, sec.offsetHeight - stage.offsetHeight);
-    },
-    read: () => clamp01((BAR - sec.getBoundingClientRect().top) / travel),
-    draw: (p) => {
-      lastP = p;
-      const settle = easeInOut(span(p, 0.08, 0.6));
-      shot.style.transform = `translate3d(${(dx0 * (1 - settle)).toFixed(1)}px,${(dy0 * (1 - settle)).toFixed(1)}px,0) scale(${lerp(S0, 1, settle).toFixed(4)})`;
-      parts.forEach((el, i) => {
-        const t = easeOut(span(p, 0.44 + i * 0.08, 0.72 + i * 0.08));
-        el!.style.opacity = String(t);
-        el!.style.transform = `translate3d(0,${(24 * (1 - t)).toFixed(1)}px,0)`;
-      });
-    },
-  });
-  /* a keyboard reader who tabs to a link the scene has not shown yet is
-     taken to the settled scene, so focus never lands on something unseen */
-  const onFocus = () => {
-    if (lastP >= 0.9) return;
-    window.scrollTo({ top: window.scrollY + sec.getBoundingClientRect().top - BAR + travel, behavior: "instant" });
-  };
-  wrap.addEventListener("focusin", onFocus);
+  document.addEventListener("focusin", onFocus);
   return () => {
     off();
-    wrap.removeEventListener("focusin", onFocus);
-    clear();
-    groups.forEach((g) => g.removeAttribute("data-rise-skip"));
-    hold(false);
+    document.removeEventListener("focusin", onFocus);
+    items.forEach((el) => { el.style.opacity = ""; el.style.transform = ""; el.style.willChange = ""; });
+  };
+}
+
+// ── scene ───────────────────────────────────────────────────────────
+/* `data-scene` on a project's track. Inside it: `.scene-stage`,
+   `.scene-head` and the picture's frame with `data-live="<id>"` and
+   `data-frames="<count>"`. */
+function scene(track: HTMLElement, pinned: boolean): () => void {
+  const stage = track.querySelector<HTMLElement>(".scene-stage");
+  const head = track.querySelector<HTMLElement>(".scene-head");
+  const media = track.querySelector<HTMLElement>("[data-live]");
+  if (!stage || !head || !media) return () => {};
+  const name = media.dataset.live, n = Number(media.dataset.frames);
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const play = !!name && n > 1 && !conn?.saveData && typeof IntersectionObserver !== "undefined";
+
+  // the recording: frames arrive a few at a time once the picture is within a screen of the window
+  const canvas = document.createElement("canvas");
+  const ctx = play ? canvas.getContext("2d") : null;
+  const frames: (HTMLImageElement | null)[] = Array(play ? n : 0).fill(null);
+  let next = 0, busy = 0, stopped = false, shownFrame = -1, cur = 0, target = 0, loop = 0;
+  let io: IntersectionObserver | null = null;
+  const show = (i: number) => {
+    let best = -1;                                    // the nearest frame that has arrived
+    for (let d = 0; d < n && best < 0; d++) { if (frames[i - d]) best = i - d; else if (frames[i + d]) best = i + d; }
+    if (best < 0 || best === shownFrame || !ctx) return;
+    const img = frames[best]!;
+    if (canvas.width !== img.naturalWidth) { canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; }
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    shownFrame = best;
+    canvas.classList.add("on");
+  };
+  /* THE PLAYHEAD EASES toward the frame the scroll asks for, so a wheel
+     that moves in steps still gives a picture that moves smoothly */
+  const run = () => {
+    loop = 0;
+    cur += (target - cur) * 0.22;
+    if (Math.abs(target - cur) < 0.05) cur = target;
+    show(Math.round(cur));
+    if (cur !== target && !stopped) loop = requestAnimationFrame(run);
+  };
+  const seek = (t: number) => { target = t; if (!loop && !stopped) loop = requestAnimationFrame(run); };
+  if (ctx) {
+    canvas.className = "live";
+    canvas.setAttribute("aria-hidden", "true");
+    media.appendChild(canvas);
+    const size = media.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 900 ? "l" : "s";
+    const pump = () => {
+      while (!stopped && busy < 4 && next < n) {
+        const i = next++, img = new Image();
+        busy++;
+        img.decoding = "async";
+        img.onload = img.onerror = () => {
+          busy--;
+          if (img.naturalWidth) { frames[i] = img; if (shownFrame < 0 || Math.abs(i - cur) < Math.abs(shownFrame - cur)) show(Math.round(cur)); }
+          pump();
+        };
+        img.src = `/work/live/${name}/${size}/${String(i).padStart(2, "0")}.webp`;
+      }
+    };
+    io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io?.disconnect(); io = null; pump(); } }, { rootMargin: "100% 0px 100% 0px" });
+    io.observe(stage);
+  }
+
+  let travel = 1;
+  const off = register({
+    last: NaN,
+    measure: () => { travel = Math.max(1, track.offsetHeight - stage.offsetHeight); },
+    read: () => {
+      if (pinned) return clamp01((BAR - track.getBoundingClientRect().top) / travel);
+      // from the picture being whole on screen (its foot at the screen's foot) to its top reaching the bar
+      const r = media.getBoundingClientRect(), from = window.innerHeight - r.height;
+      return clamp01((from - r.top) / Math.max(120, from - BAR));
+    },
+    draw: (p) => {
+      if (pinned) {
+        const out = easeInOut(span(p, 0.05, 0.2));    // the name gives way…
+        head.style.opacity = (1 - out).toFixed(3);
+        head.style.transform = `translate3d(0,${(-32 * out).toFixed(1)}px,0)`;
+        head.style.visibility = out >= 1 ? "hidden" : "";
+        const lit = easeInOut(span(p, 0.03, 0.22));   // …as the picture comes up to full
+        media.style.opacity = lerp(0.3, 1, lit).toFixed(3);
+        media.style.transform = `scale(${lerp(1.06, 1, lit).toFixed(4)})`;
+        media.style.filter = lit >= 1 ? "" : `blur(${(10 * (1 - lit)).toFixed(1)}px)`;   // soft behind the name, sharp when it plays
+        seek(span(p, 0.14, 0.97) * (n - 1));
+      } else {
+        seek(p * (n - 1));
+      }
+    },
+  });
+  return () => {
+    off();
+    stopped = true;
+    io?.disconnect();
+    if (loop) cancelAnimationFrame(loop);
+    canvas.remove();
+    head.style.opacity = ""; head.style.transform = ""; head.style.visibility = "";
+    media.style.opacity = ""; media.style.transform = ""; media.style.filter = "";
   };
 }
 
 // ── start ───────────────────────────────────────────────────────────
+/* SWITCHING THE HOLD ON makes each project a screen and a half taller.
+   Whatever the reader is looking at stays where it is. */
+function hold(on: boolean) {
+  const root = document.documentElement;
+  if ((root.dataset.pin === "on") === on) return;
+  const at = document.elementFromPoint(window.innerWidth / 2, BAR + 8)?.closest<HTMLElement>("section, footer, header");
+  const before = at ? at.getBoundingClientRect().top : 0;
+  root.style.overflowAnchor = "none";
+  if (on) root.dataset.pin = "on"; else delete root.dataset.pin;
+  if (at && window.scrollY > 0) {
+    const delta = at.getBoundingClientRect().top - before;
+    if (delta) window.scrollTo({ top: window.scrollY + delta, behavior: "instant" });
+  }
+  root.style.overflowAnchor = "";
+}
+
 function setup(): () => void {
   if (window.matchMedia(RM).matches) return () => {};
-  // the pin first: it changes the page's height, and marks its groups
-  const all = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
-  const offs = [pin(), rise(), ...all("[data-unfold]").map(unfold), ...all("[data-live]").map(live)];
-  return () => offs.forEach((f) => f());
+  const tracks = all("[data-scene]");
+  const pinned = tracks.length > 0 && window.matchMedia(PIN).matches;
+  hold(pinned);                                       // first: it changes the page's height
+  const offs = [...tracks.map((t) => scene(t, pinned)), reveal()];
+  return () => { offs.forEach((f) => f()); hold(false); };
 }
 
 /** Start every effect on this page; returns the function that stops them
  *  and puts every element back to rest. */
 export function startScrollEffects(): () => void {
+  const stopTone = tone();
   let stop = setup();
   /* A PAGE OPENED AT A LINK TO A PROJECT (/#racetix). The browser sets off
      for it at once, with a smooth scroll whose end point is fixed at the
-     start. Two things can move the project after that: the pinned scene
-     makes the page a screen taller, and the text font arriving re-wraps a
-     line above. So, until the reader touches the page, check again once
-     the scroll has ended and send it to the project if it stopped short. */
+     start. Two things can move the project after that: the held stages
+     make the page taller, and the text font arriving re-wraps a line
+     above. So, until the reader touches the page, check again once the
+     scroll has ended and send it to the project if it stopped short. */
   let touched = false;
   const mark = () => { touched = true; };
   const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
@@ -336,5 +306,6 @@ export function startScrollEffects(): () => void {
     inputs.forEach((ev) => window.removeEventListener(ev, mark));
     window.clearTimeout(later);
     stop();
+    stopTone();
   };
 }

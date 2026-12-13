@@ -4,13 +4,9 @@ import racetixShot from "../public/work/racetix.webp";
 import asteroidShot from "../public/work/asteroid-demo.webp";
 import Footer from "./Footer";
 import ScrollEffects from "./ScrollEffects";
-import { CONTENTS, FEATURED, GITHUB, LEDGER, LIVE_FRAMES, TOTAL, TRIVELA_URL, type LinkT } from "./site";
+import { CONTENTS, GITHUB, LEDGER, SCENES, TOTAL, TRIVELA_URL, type LinkT, type Scene } from "./site";
 
 const SHOTS = { trivela: trivelaShot, racetix: racetixShot, asteroid: asteroidShot } as const;
-const SHOT_ALT: Record<string, string> = {
-  racetix: "The RaceTix seat map during a live sale, with tickets left by price",
-  asteroid: "The project's 3D demo: two sprays of simulated asteroids sweeping past Earth's orbit around the Sun",
-};
 
 function Arrow() {
   return <span className="arr" aria-hidden>→</span>;
@@ -21,7 +17,7 @@ function Arrow() {
 function Links({ links, of, first = "btn" }: { links: LinkT[]; of: string; first?: "btn" | "link" }) {
   if (!links.length) return null;
   return (
-    <p className="acts">
+    <p className="acts" data-reveal>
       {links.map((l, i) => (
         <a key={l.href} className={i === 0 && first === "btn" ? "btn" : "link"} href={l.href}>
           <span>{l.label}{l.label.includes(of) ? null : <span className="sr"> ({of})</span>}</span> <Arrow />
@@ -31,10 +27,53 @@ function Links({ links, of, first = "btn" }: { links: LinkT[]; of: string; first
   );
 }
 
+/* A PROJECT AS A FULL-SCREEN SCENE. The stage is one screen: the
+   project's own recording edge to edge on its own background, with the
+   name over it. On a desktop the stage holds while the reader scrolls
+   (app/scroll.ts): the name gives way and the recording plays, one frame
+   per step of scroll. The words come after, on the same ground. Without
+   script the name sits above a still picture and nothing is hidden. */
+function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
+  const lede = s.lede.split("**");
+  return (
+    <section className="scene" id={s.id} aria-labelledby={`${s.id}-name`} data-dark
+      style={{ "--stage": s.stage, "--ar": String(s.ratio) } as React.CSSProperties}>
+      <div className="scene-track" data-scene>
+        <div className="scene-stage">
+          <div className="scene-head">
+            <p className="scene-kind">{s.kind}</p>
+            <h2 className="scene-title" id={`${s.id}-name`}>{s.name}</h2>
+            <p className="scene-tag">{s.tagline}</p>
+          </div>
+          <a className="scene-media" href={s.links[0].href} tabIndex={-1} data-live={s.id} data-frames={s.frames}>
+            <Image src={SHOTS[s.id as keyof typeof SHOTS]} alt={s.alt} sizes="100vw" priority={first} />
+          </a>
+        </div>
+      </div>
+      <div className="wrap scene-body">
+        <p className="scene-lede" data-reveal>
+          {lede.map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}
+        </p>
+        <div className={`scene-facts${s.figs.length ? "" : " scene-facts-one"}`}>
+          {s.figs.length ? (
+            <dl className="scene-figs">
+              {s.figs.map((f) => (
+                <div key={f.n} data-reveal><dt>{f.n}</dt><dd>{f.label}</dd></div>
+              ))}
+            </dl>
+          ) : null}
+          <ul className="points" data-reveal="children">{s.points.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+        <Links links={s.links} of={s.name} />
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <>
-      <header className="top">
+      <header className="top" data-top>
         <div className="wrap top-in">
           <a className="name" href="#top" aria-label="Son Nguyen, back to the top">Son Nguyen</a>
           <nav aria-label="Sections">
@@ -83,76 +122,20 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 2 · THE MAIN PROJECT, on the dark panel: heading across the top,
-            the picture large under it with the words beside it. On a
-            desktop the section holds for one screen of scroll while its
-            picture settles into place (app/scroll.ts, "pin"). */}
-        <section className="flag" id="trivela">
-          <div className="flag-stage">
-          <div className="wrap flag-wrap">
-            <h2 className="flag-title" data-rise-group data-rise>Trivela, a football research site</h2>
-            <div className="flag-in">
-              <a className="shot shot-dark" href={TRIVELA_URL} tabIndex={-1} data-live="trivela" data-frames={LIVE_FRAMES}>
-                <Image src={trivelaShot} alt="Trivela's first screen: clubs and national teams plotted by rating" sizes="(min-width: 1000px) 75vw, 100vw" priority />
-              </a>
-              <div className="flag-copy" data-rise-group="children">
-                <div className="flag-intro">
-                  <p className="body">
-                    Trivela reads every match in eleven football competitions against the real market:
-                    before kickoff, in play, and after the whistle.
-                  </p>
-                  <p className="meta">01 · 2026 · main project</p>
-                </div>
-                <div className="flag-do">
-                  <ul className="points">
-                    <li>Club and national teams, each on its own rating scale</li>
-                    <li>Model output labelled shadow, never advice</li>
-                    <li>Next.js in front, FastAPI and Postgres behind</li>
-                  </ul>
-                  <p className="acts">
-                    <a className="btn" href={TRIVELA_URL}>Open Trivela <Arrow /></a>
-                    <a className="link" href="https://github.com/SonNguyen2914/namson-dev"><span>Read the code<span className="sr"> (Trivela)</span></span> <Arrow /></a>
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-          </div>
-        </section>
-
-        {/* 3 · TWO COURSE PROJECTS, one screen each, picture on alternate sides */}
-        <section className="work" id="work" aria-label="Course projects">
-          {FEATURED.map((p, i) => (
-            <article className={`feat${i % 2 ? " alt" : " flip"}`} id={p.id} key={p.id}>
-              <div className="wrap feat-in">
-                <a className="shot shot-dark" href={p.links[0].href} tabIndex={-1} data-unfold data-live={p.id} data-frames={LIVE_FRAMES}>
-                  <Image src={SHOTS[p.id as "racetix" | "asteroid"]} alt={SHOT_ALT[p.id]} sizes="(min-width: 1000px) 52vw, 100vw" />
-                </a>
-                <div className="feat-copy" data-rise-group="children">
-                  <h2>{p.name}</h2>
-                  <p className="body">{p.line}</p>
-                  <dl className="figs">
-                    {p.figs.map((f) => (
-                      <div key={f.n}><dt>{f.n}</dt><dd>{f.label}</dd></div>
-                    ))}
-                  </dl>
-                  <ul className="points">{p.points.map((t) => <li key={t}>{t}</li>)}</ul>
-                  <Links links={p.links} of={p.name} />
-                  <p className="meta">{String(i + 2).padStart(2, "0")} · {p.year} · {p.tag}</p>
-                </div>
-              </div>
-            </article>
-          ))}
-        </section>
+        {/* 2 · THE MAIN PROJECT, then 3 · TWO COURSE PROJECTS: each a scene */}
+        <ProjectScene s={SCENES[0]} first />
+        <div id="work">
+          {SCENES.slice(1).map((s) => <ProjectScene s={s} first={false} key={s.id} />)}
+        </div>
 
         {/* 4 · THE REST, three across */}
         <section className="rest" id="other">
           <div className="wrap">
-            <h2 className="sec" data-rise-group data-rise>Other projects</h2>
-            <ul className="ledger" data-rise-group="children">
+            <h2 className="sec" data-reveal>Other projects</h2>
+            <ul className="ledger" data-reveal="children">
               {LEDGER.map((p, i) => (
                 <li id={p.id} key={p.id}>
-                  <p className="l-top"><span className="num">{String(i + 2 + FEATURED.length).padStart(2, "0")} · {p.tag}</span><span className="num">{p.year}</span></p>
+                  <p className="l-top"><span className="num">{String(i + 1 + SCENES.length).padStart(2, "0")} · {p.tag}</span><span className="num">{p.year}</span></p>
                   <h3>{p.name}</h3>
                   <p className="body">{p.line}</p>
                   <Links links={p.links} of={p.name} first="link" />

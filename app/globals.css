@@ -99,6 +99,13 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .top nav { display: flex; gap: 4px; }
 .top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; color: var(--ink-2); border-radius: 6px; transition: color 120ms ease; }
 @media (hover: hover) and (pointer: fine) { .top nav a:hover { color: var(--ink); } }
+/* over a dark section the bar is dark too (script sets data-tone) */
+.top, .top .name { transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease; }
+.top[data-tone="dark"] { background: rgba(8, 9, 12, 0.78); border-bottom-color: var(--panel-line); }
+.top[data-tone="dark"] .name { color: var(--panel-ink); }
+.top[data-tone="dark"] nav a { color: var(--panel-ink-2); }
+.top[data-tone="dark"] :focus-visible { outline-color: var(--panel-accent); }
+@media (hover: hover) and (pointer: fine) { .top[data-tone="dark"] nav a:hover { color: var(--panel-ink); } }
 
 /* ── 1 · hero ─────────────────────────────────────────────────────── */
 .hero { min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 48px; }
@@ -134,48 +141,65 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .shot img { display: block; width: 100%; height: auto; transition: transform 160ms ease; }
 .shot-dark { background: #07080b; border-color: var(--shot-edge); box-shadow: 0 24px 48px -28px var(--shot-shadow); }
 .shot-light { background: #fff; }
-/* the recording that plays with the scroll, drawn over the still picture */
-.shot canvas.live { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 200ms ease, transform 160ms ease; }
-.shot canvas.live.on { opacity: 1; }
-@media (hover: hover) and (pointer: fine) { a.shot:hover img, a.shot:hover canvas.live { transform: scale(1.02); } }
+@media (hover: hover) and (pointer: fine) { a.shot:hover img { transform: scale(1.02); } }
 
-/* ── 2 · the main project, on the ink panel ─────────────────────────
-   Heading across the top, the picture large under it; beside the
-   picture, the introduction at its top edge and the points and the two
-   actions at its bottom edge. */
+/* ── dark bands: the asteroid page's demo and the foot ────────────── */
 .flag { background: var(--panel); color: var(--panel-ink-2); }
-.flag-stage { min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 80px; }
-.flag-wrap { display: grid; gap: 56px; }
 .flag h2 { color: var(--panel-ink); }
-.flag-title { font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: 1.04; font-variation-settings: "opsz" 72; }
-.flag-intro, .flag-do { display: grid; gap: 16px; width: 100%; }
-.flag-do { gap: 28px; justify-items: start; }
 .flag .meta, .foot .meta { color: var(--panel-ink-2); }
-.flag-in { display: grid; grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr); gap: 64px; align-items: stretch; }
-.flag .shot-dark { border-color: var(--panel-line); box-shadow: none; }
-.flag-copy, .feat-copy { display: grid; gap: 20px; justify-items: start; }
-.flag-copy { gap: 40px; align-content: space-between; }
-.flag .btn, .foot .btn { background: var(--panel-accent); color: var(--panel-on-accent); }
-.flag .link, .foot .link { color: var(--panel-ink); background-image: linear-gradient(var(--panel-line-2), var(--panel-line-2)); }
+.flag .btn, .foot .btn, .scene .btn { background: var(--panel-accent); color: var(--panel-on-accent); }
+.flag .link, .foot .link, .scene .link { color: var(--panel-ink); background-image: linear-gradient(var(--panel-line-2), var(--panel-line-2)); }
 @media (hover: hover) and (pointer: fine) {
-  .flag .btn:hover, .foot .btn:hover { background: var(--panel-accent-hover); }
-  .flag .link:hover, .foot .link:hover { background-image: linear-gradient(var(--panel-ink), var(--panel-ink)); }
+  .flag .btn:hover, .foot .btn:hover, .scene .btn:hover { background: var(--panel-accent-hover); }
+  .flag .link:hover, .foot .link:hover, .scene .link:hover { background-image: linear-gradient(var(--panel-ink), var(--panel-ink)); }
 }
 
 .points { width: 100%; border-top: 1px solid var(--line); }
 .points li { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 16px; line-height: 1.45; }
-.flag .points, .flag .points li { border-color: var(--panel-line); }
-.flag .points li { color: var(--panel-ink); }
+.flag .points, .flag .points li, .scene .points, .scene .points li { border-color: var(--panel-line); }
+.flag .points li, .scene .points li { color: var(--panel-ink); }
 
-/* ── 3 · two course projects, one screen each ─────────────────────── */
-.feat { min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 88px; }
-.feat.alt { background: var(--paper-2); }
-.feat-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center; }
-.feat.flip .feat-in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.feat.flip .shot { order: 2; }
-.feat-copy { gap: 24px; }
-.feat-copy .meta { margin-top: 4px; }
-.feat-copy .figs { margin-top: 8px; }
+/* ── 2 and 3 · a project as a scene ─────────────────────────────────
+   The stage is the project's own recording, edge to edge, on the
+   recording's own background colour (--stage), so the picture has no
+   box, border or shadow: it is the screen. The name sits above it; where
+   the stage holds (below), the name sits over it instead. The words
+   follow on the same ground, centred, one thing per row. */
+.scene { background: var(--stage); color: var(--panel-ink-2); }
+.scene + .scene, #work > .scene { border-top: 1px solid var(--panel-line); }
+.scene :focus-visible { outline-color: var(--panel-accent); }
+.scene-stage { display: grid; justify-items: center; gap: clamp(40px, 7vh, 72px); padding-top: clamp(72px, 12vh, 128px); overflow: clip; }
+.scene-head { display: grid; justify-items: center; gap: 14px; padding-inline: var(--gut); text-align: center; }
+.scene-kind { font-family: var(--mono); font-size: 13px; letter-spacing: 0.02em; color: var(--panel-ink-2); }
+.scene-title { max-width: 13ch; font-size: clamp(3rem, 9vw, 8.5rem); line-height: 0.96; letter-spacing: -0.03em; color: var(--panel-ink); font-variation-settings: "opsz" 72; text-wrap: balance; }
+.scene-tag { font-size: clamp(1.15rem, 1.9vw, 1.75rem); line-height: 1.3; color: var(--panel-ink-2); }
+.scene-media { display: block; position: relative; width: min(100%, calc(86svh * var(--ar))); aspect-ratio: var(--ar); }
+.scene-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the recording that plays with the scroll, drawn over the still picture */
+.scene-media canvas.live { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 240ms ease; }
+.scene-media canvas.live.on { opacity: 1; }
+
+.scene-body { display: grid; justify-items: center; gap: clamp(48px, 8vh, 88px); padding-block: clamp(88px, 14vh, 168px); }
+.scene-lede { max-width: 30ch; text-align: center; font-family: var(--serif); font-size: clamp(1.6rem, 2.9vw, 2.75rem); line-height: 1.18; letter-spacing: -0.015em; color: var(--panel-ink-2); font-variation-settings: "opsz" 48; text-wrap: balance; }
+.scene-lede strong { font-weight: inherit; color: var(--panel-ink); }
+.scene-facts { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 72px; align-items: start; width: 100%; max-width: 1040px; }
+.scene-facts-one { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+.scene-figs { display: grid; gap: 0; border-top: 1px solid var(--panel-line); }
+.scene-figs > div { padding: 20px 0 22px; border-bottom: 1px solid var(--panel-line); }
+.scene-figs dt { font-family: var(--serif); font-size: clamp(3rem, 5vw, 4.75rem); line-height: 1; letter-spacing: -0.025em; color: var(--panel-ink); font-variation-settings: "opsz" 72; }
+.scene-figs dd { margin-top: 8px; font-size: 16px; color: var(--panel-ink-2); }
+.scene .points li { padding: 18px 0; font-size: clamp(1rem, 1.35vw, 1.2rem); }
+.scene-body .acts { justify-content: center; }
+
+/* WHERE THE STAGE HOLDS (script sets data-pin on <html>: a desktop, motion
+   allowed). The track is a screen and a half taller than the stage; the
+   stage stays parked under the top bar while the reader scrolls through
+   it, the name over the picture. */
+html[data-pin="on"] .scene-track { height: calc(250vh - 65px); height: calc(100svh - 65px + 150vh); }
+html[data-pin="on"] .scene-stage { position: sticky; top: 65px; height: calc(100vh - 65px); height: calc(100svh - 65px); padding: 0; gap: 0; place-items: center; }
+html[data-pin="on"] .scene-head, html[data-pin="on"] .scene-media { grid-area: 1 / 1; }
+html[data-pin="on"] .scene-head { z-index: 1; pointer-events: none; will-change: transform, opacity; }
+html[data-pin="on"] .scene-media { width: min(100%, calc((100svh - 65px) * var(--ar))); transform-origin: 50% 50%; will-change: transform, opacity; }
 
 /* ── 4 · the rest, three across ───────────────────────────────────── */
 .rest { padding-block: 96px; }
@@ -207,10 +231,8 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 @media (max-width: 999px) {
   :root { --gut: 24px; }
   .hero { min-height: 0; padding-block: 64px; }
-  .hero-in, .flag-in, .feat-in, .feat.flip .feat-in, .foot-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .flag-wrap { gap: 40px; }
-  .feat.flip .shot { order: 0; }
-  .flag-stage, .feat { min-height: 0; padding-block: 72px; }
+  .hero-in, .foot-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .scene-facts { grid-template-columns: minmax(0, 1fr); gap: 40px; max-width: 640px; }
   .toc a { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
   .thumb { width: clamp(96px, 18vw, 160px); }
   .thumb-count { font-size: clamp(1.5rem, 4vw, 2rem); }
@@ -235,25 +257,9 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
   .top nav a { padding: 0 6px; font-size: 14px; }
 }
 
-/* ── scroll effects (app/scroll.ts) ─────────────────────────────────
-   The resting state is the visible one: script adds these classes only
-   when motion is allowed and the block has not been seen yet. */
-.rise-armed { opacity: 0; transform: translate3d(0, 24px, 0); }
-.rise-in { transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s); }
-/* the pinned scene: script sets data-pin on <html> when the screen can
-   hold it. The section is one screen taller and its stage stays parked
-   under the top bar while the reader scrolls through that screen. */
-html[data-pin="on"] #trivela { height: calc(200vh - 65px); height: calc(100svh - 65px + 100vh); }
-html[data-pin="on"] #trivela .flag-stage { position: sticky; top: 65px; height: calc(100vh - 65px); height: calc(100svh - 65px); min-height: 0; overflow: clip; }
-html[data-pin="on"] #trivela .shot { transform-origin: 50% 50%; will-change: transform; }
-html[data-pin="on"] #trivela :is(.flag-title, .flag-intro, .flag-do) { will-change: transform, opacity; }
-
 /* ── short laptop windows: keep each project inside one screen ────── */
 @media (min-width: 1000px) and (max-height: 780px) {
   .hero { padding-block: 32px; }
-  .flag-stage { padding-block: 56px; }
-  .flag-wrap { gap: 36px; }
-  .feat { padding-block: 56px; }
 }
 
 /* ── large monitors: the page grows instead of sitting small in the
@@ -264,7 +270,9 @@ html[data-pin="on"] #trivela :is(.flag-title, .flag-intro, .flag-do) { will-chan
   h1 { font-size: 5.5rem; }
   h2 { font-size: 3.75rem; }
   h3 { font-size: 2.4rem; }
-  .flag-title, .foot-name { font-size: 5rem; }
+  .foot-name { font-size: 5rem; }
+  .scene-kind { font-size: 14px; }
+  .scene-figs dd { font-size: 16px; }
   .lede { font-size: 1.45rem; }
   .meta, .num { font-size: 14px; }
   .btn, .link { font-size: 17px; min-height: 48px; }
@@ -290,7 +298,10 @@ html[data-pin="on"] #trivela :is(.flag-title, .flag-intro, .flag-do) { will-chan
   h1 { font-size: 6.75rem; }
   h2 { font-size: 4.5rem; }
   h3 { font-size: 2.9rem; }
-  .flag-title, .foot-name { font-size: 6rem; }
+  .foot-name { font-size: 6rem; }
+  .scene-kind { font-size: 16px; }
+  .scene-figs dd { font-size: 19px; }
+  .scene-facts { max-width: 1280px; }
   .lede { font-size: 1.75rem; }
   .meta, .num { font-size: 16px; }
   .btn, .link { font-size: 20px; min-height: 56px; }
@@ -309,7 +320,7 @@ html[data-pin="on"] #trivela :is(.flag-title, .flag-intro, .flag-do) { will-chan
   .ledger h3 { font-size: 2.25rem; }
   .ledger .body { font-size: 20px; }
   .foot-list a { font-size: 20px; min-height: 64px; }
-  .hero-in, .flag-in, .feat-in, .foot-in { gap: 88px; }
+  .hero-in, .foot-in { gap: 88px; }
   .tbl, .settings dd, .chart-title { font-size: 19px; }
   .legend { font-size: 17px; }
 }
