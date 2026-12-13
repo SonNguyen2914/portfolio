@@ -88,9 +88,9 @@ export const TOTAL = 1 + FEATURED.length + LEDGER.length;
 
 /** The contents list on the first screen: the main three, each with a
  *  small picture and one line, and the rest as one "Other" row. */
-export const CONTENTS: { name: string; line: string; href: string; year: string; shot?: "trivela" | "racetix" | "asteroid" }[] = [
-  { name: "Trivela", line: "A football research site", href: "#trivela", year: "2026", shot: "trivela" },
-  { name: "RaceTix", line: "A concurrent ticketing server in C", href: "#racetix", year: "2026", shot: "racetix" },
-  { name: "Asteroid orbit simulation", line: "Monte Carlo orbits on a GPU", href: "#asteroid", year: "2026", shot: "asteroid" },
-  { name: "Other", line: "Video streaming, a library app, a match companion", href: "#other", year: "2025 to 2026" },
+export const CONTENTS: { name: string; line: string; href: string; shot?: "trivela" | "racetix" | "asteroid" }[] = [
+  { name: "Trivela", line: "A football research site", href: "#trivela", shot: "trivela" },
+  { name: "RaceTix", line: "A concurrent ticketing server in C", href: "#racetix", shot: "racetix" },
+  { name: "Asteroid orbit simulation", line: "Monte Carlo orbits on a GPU", href: "#asteroid", shot: "asteroid" },
+  { name: "Other", line: "Video streaming, a library app, a match companion", href: "#other" },
 ];

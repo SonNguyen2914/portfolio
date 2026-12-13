@@ -43,7 +43,8 @@ export default function Home() {
       </header>
 
       <main id="top">
-        {/* 1 · WHO AND WHAT, with every project in view as a picture */}
+        {/* 1 · WHO AND WHAT, with every project in view as a picture large
+            enough to read */}
         <section className="hero">
           <div className="wrap hero-in">
             <div className="hero-copy enter">
@@ -63,7 +64,7 @@ export default function Home() {
                 <li key={c.href}>
                   <a href={c.href}>
                     {c.shot ? (
-                      <span className="thumb"><Image src={SHOTS[c.shot]} alt="" sizes="128px" /></span>
+                      <span className="thumb"><Image src={SHOTS[c.shot]} alt="" sizes="240px" /></span>
                     ) : (
                       <span className="thumb thumb-count" aria-hidden>+{LEDGER.length}</span>
                     )}
@@ -71,7 +72,7 @@ export default function Home() {
                       <span className="cname">{c.name}</span>
                       <span className="cline">{c.line}</span>
                     </span>
-                    <span className="yr">{c.year}</span>
+                    <span className="go" aria-hidden>→</span>
                   </a>
                 </li>
               ))}
@@ -144,10 +145,9 @@ export default function Home() {
             <ul className="ledger">
               {LEDGER.map((p, i) => (
                 <li id={p.id} key={p.id}>
-                  <p className="l-top"><span className="num">{String(i + 2 + FEATURED.length).padStart(2, "0")}</span><span className="num">{p.year}</span></p>
+                  <p className="l-top"><span className="num">{String(i + 2 + FEATURED.length).padStart(2, "0")} · {p.tag}</span><span className="num">{p.year}</span></p>
                   <h3>{p.name}</h3>
                   <p className="body">{p.line}</p>
-                  <p className="meta">{p.tag}</p>
                   <Links links={p.links} first="link" />
                 </li>
               ))}
