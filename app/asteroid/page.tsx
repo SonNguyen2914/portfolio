@@ -8,6 +8,7 @@ import { GITHUB } from "../site";
 import { RUNS } from "./data";
 import SpeedupChart from "./SpeedupChart";
 import Footer from "../Footer";
+import ScrollEffects from "../ScrollEffects";
 
 /* EVERY FIGURE HERE comes from the project itself: its README results
    table, its benchmark plots, its poster and src/gpu_montecarlo.cu.
@@ -91,7 +92,7 @@ export default function Asteroid() {
         {/* 2 · the question */}
         <section className="p-sec">
           <div className="wrap p-two">
-            <div className="p-copy">
+            <div className="p-copy" data-rise-group="children">
               <h2>One orbit, simulated a million times</h2>
               <p className="body">
                 A measured asteroid position always carries some error. So the simulation starts
@@ -112,7 +113,7 @@ export default function Asteroid() {
         {/* 3 · the measurement */}
         <section className="p-sec p-alt">
           <div className="wrap">
-            <h2 className="sec sec-wide">Three ways to run a million orbits</h2>
+            <h2 className="sec sec-wide" data-rise-group data-rise>Three ways to run a million orbits</h2>
             <div className="p-two p-two-top">
               <div className="tbl-wrap">
                 <table className="tbl">
@@ -148,7 +149,7 @@ export default function Asteroid() {
             <div className="shot shot-light">
               <Image src={accuracy} alt="Neural network prediction plotted against the RK4 result: the points lie on the diagonal" sizes="(min-width: 1000px) 56vw, 100vw" />
             </div>
-            <div className="p-copy">
+            <div className="p-copy" data-rise-group="children">
               <h2>A network in place of 730 physics steps</h2>
               <p className="body">
                 The GPU run produced 500,000 pairs of starting state and closest distance. A small
@@ -167,7 +168,7 @@ export default function Asteroid() {
         {/* 5 · the thing itself */}
         <section className="flag p-demo" id="demo">
           <div className="wrap">
-            <div className="p-demo-head">
+            <div className="p-demo-head" data-rise-group="children">
               <h2>Launch one yourself</h2>
               <p className="body">
                 Drag on the scene to launch an asteroid. Right-drag to rotate, scroll to zoom. The
@@ -186,7 +187,7 @@ export default function Asteroid() {
         {/* 6 · the settings, for anyone repeating it */}
         <section className="p-sec">
           <div className="wrap p-two p-two-top">
-            <div className="p-copy">
+            <div className="p-copy" data-rise-group="children">
               <h2>Run settings</h2>
               <p className="acts">
                 <a className="btn" href={REPO}>Read the code <Arrow /></a>
@@ -203,6 +204,7 @@ export default function Asteroid() {
       </main>
 
       <Footer />
+      <ScrollEffects />
     </>
   );
 }

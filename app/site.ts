@@ -83,6 +83,10 @@ export const LEDGER: Project[] = [
   },
 ];
 
+/** Frames in each project's recording (public/work/live/<id>/00.webp and up):
+ *  the pictures play through them as the reader scrolls. */
+export const LIVE_FRAMES = 36;
+
 /** How many projects the page holds in all. */
 export const TOTAL = 1 + FEATURED.length + LEDGER.length;
 

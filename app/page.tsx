@@ -3,7 +3,8 @@ import trivelaShot from "../public/work/trivela.webp";
 import racetixShot from "../public/work/racetix.webp";
 import asteroidShot from "../public/work/asteroid-demo.webp";
 import Footer from "./Footer";
-import { CONTENTS, FEATURED, GITHUB, LEDGER, TOTAL, TRIVELA_URL, type LinkT } from "./site";
+import ScrollEffects from "./ScrollEffects";
+import { CONTENTS, FEATURED, GITHUB, LEDGER, LIVE_FRAMES, TOTAL, TRIVELA_URL, type LinkT } from "./site";
 
 const SHOTS = { trivela: trivelaShot, racetix: racetixShot, asteroid: asteroidShot } as const;
 const SHOT_ALT: Record<string, string> = {
@@ -83,15 +84,18 @@ export default function Home() {
         </section>
 
         {/* 2 · THE MAIN PROJECT, on the dark panel: heading across the top,
-            the picture large under it with the words beside it */}
+            the picture large under it with the words beside it. On a
+            desktop the section holds for one screen of scroll while its
+            picture settles into place (app/scroll.ts, "pin"). */}
         <section className="flag" id="trivela">
+          <div className="flag-stage">
           <div className="wrap flag-wrap">
-            <h2 className="flag-title">Trivela, a football research site</h2>
+            <h2 className="flag-title" data-rise-group data-rise>Trivela, a football research site</h2>
             <div className="flag-in">
-              <a className="shot shot-dark" href={TRIVELA_URL} tabIndex={-1}>
-                <Image src={trivelaShot} alt="Trivela's first screen: clubs and national teams plotted by rating" sizes="(min-width: 1000px) 62vw, 100vw" priority />
+              <a className="shot shot-dark" href={TRIVELA_URL} tabIndex={-1} data-live="trivela" data-frames={LIVE_FRAMES}>
+                <Image src={trivelaShot} alt="Trivela's first screen: clubs and national teams plotted by rating" sizes="(min-width: 1000px) 75vw, 100vw" priority />
               </a>
-              <div className="flag-copy">
+              <div className="flag-copy" data-rise-group="children">
                 <div className="flag-intro">
                   <p className="body">
                     Trivela reads every match in eleven football competitions against the real market:
@@ -113,6 +117,7 @@ export default function Home() {
               </div>
             </div>
           </div>
+          </div>
         </section>
 
         {/* 3 · TWO COURSE PROJECTS, one screen each, picture on alternate sides */}
@@ -120,10 +125,10 @@ export default function Home() {
           {FEATURED.map((p, i) => (
             <article className={`feat${i % 2 ? " alt" : " flip"}`} id={p.id} key={p.id}>
               <div className="wrap feat-in">
-                <a className="shot shot-dark" href={p.links[0].href} tabIndex={-1}>
+                <a className="shot shot-dark" href={p.links[0].href} tabIndex={-1} data-unfold data-live={p.id} data-frames={LIVE_FRAMES}>
                   <Image src={SHOTS[p.id as "racetix" | "asteroid"]} alt={SHOT_ALT[p.id]} sizes="(min-width: 1000px) 52vw, 100vw" />
                 </a>
-                <div className="feat-copy">
+                <div className="feat-copy" data-rise-group="children">
                   <h2>{p.name}</h2>
                   <p className="body">{p.line}</p>
                   <dl className="figs">
@@ -143,8 +148,8 @@ export default function Home() {
         {/* 4 · THE REST, three across */}
         <section className="rest" id="other">
           <div className="wrap">
-            <h2 className="sec">Other projects</h2>
-            <ul className="ledger">
+            <h2 className="sec" data-rise-group data-rise>Other projects</h2>
+            <ul className="ledger" data-rise-group="children">
               {LEDGER.map((p, i) => (
                 <li id={p.id} key={p.id}>
                   <p className="l-top"><span className="num">{String(i + 2 + FEATURED.length).padStart(2, "0")} · {p.tag}</span><span className="num">{p.year}</span></p>
@@ -159,6 +164,7 @@ export default function Home() {
       </main>
 
       <Footer />
+      <ScrollEffects />
     </>
   );
 }
