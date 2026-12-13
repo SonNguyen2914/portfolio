@@ -52,13 +52,14 @@ body {
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .flag :focus-visible, .foot :focus-visible { outline-color: var(--panel-accent); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .skip {
   position: absolute; left: var(--gut); top: -80px; z-index: 20;
   background: var(--ink); color: var(--paper); padding: 12px 16px; border-radius: 6px;
 }
 .skip:focus { top: 12px; }
+main:focus { outline: none; }
 
 /* ── type ─────────────────────────────────────────────────────────── */
 h1, h2, h3 { font-family: var(--serif); color: var(--ink); font-weight: 420; letter-spacing: -0.018em; text-wrap: balance; }
@@ -75,6 +76,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .btn, .link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; font-size: 16px; }
 .btn {
   padding: 0 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent);
+  border: 1px solid transparent; /* shows as an outline where a system replaces colours */
   transition: transform 120ms ease, background-color 120ms ease;
 }
 /* the link is 44px tall for a thumb; its underline is drawn 9px above the
@@ -90,14 +92,16 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 
 /* ── top bar ──────────────────────────────────────────────────────── */
 .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.top-in { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.name { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--serif); font-size: 1.3rem; color: var(--ink); letter-spacing: -0.01em; font-variation-settings: "opsz" 24; }
+/* one line, 64px tall; if a reader's own text settings make the links too
+   wide for a narrow phone, they drop to a second line instead of running off */
+.top-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; min-height: 64px; }
+.name { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; font-family: var(--serif); font-size: 1.3rem; color: var(--ink); letter-spacing: -0.01em; font-variation-settings: "opsz" 24; }
 .top nav { display: flex; gap: 4px; }
 .top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; color: var(--ink-2); border-radius: 6px; transition: color 120ms ease; }
 @media (hover: hover) and (pointer: fine) { .top nav a:hover { color: var(--ink); } }
 
 /* ── 1 · hero ─────────────────────────────────────────────────────── */
-.hero { min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 48px; }
+.hero { min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 48px; }
 .hero-in { display: grid; grid-template-columns: minmax(0, 6.5fr) minmax(0, 5.5fr); gap: 64px; align-items: center; }
 .hero-copy { display: grid; gap: 24px; justify-items: start; }
 .hero-copy .acts { margin-top: 8px; }
@@ -107,7 +111,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 /* the pictures grow with the window's height, so four rows fill the first
    screen on a tall window and still fit a short one */
 .toc a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 14px 0; color: var(--ink); }
-.thumb { display: block; width: clamp(128px, min(21svh, 15vw), 208px); aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #07080b; border: 1px solid var(--shot-edge); }
+.thumb { display: block; width: 160px; width: clamp(128px, min(21svh, 15vw), 208px); aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #07080b; border: 1px solid var(--shot-edge); }
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; transition: transform 160ms ease; }
 .thumb-count { display: grid; place-items: center; background: var(--paper-2); border-color: var(--line); font-family: var(--serif); font-size: clamp(1.75rem, 4.4svh, 2.6rem); color: var(--ink); font-variation-settings: "opsz" 40; }
 .cmain { display: grid; gap: 2px; min-width: 0; }
@@ -136,7 +140,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
    Heading across the top, the picture large under it; beside the
    picture, the introduction at its top edge and the points and the two
    actions at its bottom edge. */
-.flag { background: var(--panel); color: var(--panel-ink-2); min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 80px; }
+.flag { background: var(--panel); color: var(--panel-ink-2); min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 80px; }
 .flag-wrap { display: grid; gap: 56px; }
 .flag h2 { color: var(--panel-ink); }
 .flag-title { font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: 1.04; font-variation-settings: "opsz" 72; }
@@ -160,7 +164,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .flag .points li { color: var(--panel-ink); }
 
 /* ── 3 · two course projects, one screen each ─────────────────────── */
-.feat { min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 88px; }
+.feat { min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 88px; }
 .feat.alt { background: var(--paper-2); }
 .feat-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center; }
 .feat.flip .feat-in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -220,6 +224,12 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
   body { font-size: 16px; }
   .top nav a { padding: 0 8px; }
 }
+/* the narrowest phones: the name and three links still share one line */
+@media (max-width: 360px) {
+  .name { font-size: 1.15rem; }
+  .top nav { gap: 0; }
+  .top nav a { padding: 0 6px; font-size: 14px; }
+}
 
 /* ── short laptop windows: keep each project inside one screen ────── */
 @media (min-width: 1000px) and (max-height: 780px) {
@@ -254,6 +264,43 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
   .ledger h3 { font-size: 1.85rem; }
   .ledger .body { font-size: 17px; }
   .foot-list a { font-size: 17px; min-height: 56px; }
+}
+
+/* ── the largest monitors (27 inch and up): one more step ─────────── */
+@media (min-width: 2200px) {
+  .wrap { max-width: 1760px; }
+  body { font-size: 22px; }
+  h1 { font-size: 6.75rem; }
+  h2 { font-size: 4.5rem; }
+  h3 { font-size: 2.9rem; }
+  .flag-title, .foot-name { font-size: 6rem; }
+  .lede { font-size: 1.75rem; }
+  .meta, .num { font-size: 16px; }
+  .btn, .link { font-size: 20px; min-height: 56px; }
+  .btn { padding: 0 28px; }
+  .link { background-position: left bottom 13px; }
+  .name { font-size: 1.7rem; }
+  .top nav a { font-size: 18px; }
+  .thumb { width: clamp(128px, 21svh, 300px); }
+  .toc a { gap: 28px; padding: 18px 0; }
+  .toc .cname { font-size: 2rem; }
+  .toc .cline { font-size: 19px; }
+  .toc .go { font-size: 22px; }
+  .points li { font-size: 20px; padding: 16px 0; }
+  .figs dt { font-size: 5.25rem; }
+  .figs dd { font-size: 19px; }
+  .ledger h3 { font-size: 2.25rem; }
+  .ledger .body { font-size: 20px; }
+  .foot-list a { font-size: 20px; min-height: 64px; }
+  .hero-in, .flag-in, .feat-in, .foot-in { gap: 88px; }
+  .tbl, .settings dd, .chart-title { font-size: 19px; }
+  .legend { font-size: 17px; }
+}
+
+/* ── where a system replaces the colours (Windows contrast themes) ── */
+@media (forced-colors: active) {
+  .link { text-decoration: underline; }
+  .thumb, .shot { border-color: CanvasText; }
 }
 
 /* ══ PROJECT PAGES (/asteroid) ═══════════════════════════════════════ */

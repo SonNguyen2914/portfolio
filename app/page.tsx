@@ -15,13 +15,15 @@ function Arrow() {
   return <span className="arr" aria-hidden>→</span>;
 }
 
-function Links({ links, first = "btn" }: { links: LinkT[]; first?: "btn" | "link" }) {
+/* "Read the code" appears once per project: each carries the project's
+   name for screen readers, so a list of links tells them apart. */
+function Links({ links, of, first = "btn" }: { links: LinkT[]; of: string; first?: "btn" | "link" }) {
   if (!links.length) return null;
   return (
     <p className="acts">
       {links.map((l, i) => (
         <a key={l.href} className={i === 0 && first === "btn" ? "btn" : "link"} href={l.href}>
-          {l.label} <Arrow />
+          <span>{l.label}{l.label.includes(of) ? null : <span className="sr"> ({of})</span>}</span> <Arrow />
         </a>
       ))}
     </p>
@@ -33,7 +35,7 @@ export default function Home() {
     <>
       <header className="top">
         <div className="wrap top-in">
-          <a className="name" href="#top">Son Nguyen</a>
+          <a className="name" href="#top" aria-label="Son Nguyen, back to the top">Son Nguyen</a>
           <nav aria-label="Sections">
             <a href="#trivela">Trivela</a>
             <a href="#work">Projects</a>
@@ -42,7 +44,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main id="top">
+      <main id="main" tabIndex={-1}>
         {/* 1 · WHO AND WHAT, with every project in view as a picture large
             enough to read */}
         <section className="hero">
@@ -64,12 +66,12 @@ export default function Home() {
                 <li key={c.href}>
                   <a href={c.href}>
                     {c.shot ? (
-                      <span className="thumb"><Image src={SHOTS[c.shot]} alt="" sizes="240px" /></span>
+                      <span className="thumb"><Image src={SHOTS[c.shot]} alt="" sizes="(min-width: 2200px) 300px, 240px" /></span>
                     ) : (
                       <span className="thumb thumb-count" aria-hidden>+{LEDGER.length}</span>
                     )}
                     <span className="cmain">
-                      <span className="cname">{c.name}</span>
+                      <span className="cname">{c.name}</span>{" "}
                       <span className="cline">{c.line}</span>
                     </span>
                     <span className="go" aria-hidden>→</span>
@@ -86,7 +88,7 @@ export default function Home() {
           <div className="wrap flag-wrap">
             <h2 className="flag-title">Trivela, a football research site</h2>
             <div className="flag-in">
-              <a className="shot shot-dark" href={TRIVELA_URL} aria-label="Open Trivela">
+              <a className="shot shot-dark" href={TRIVELA_URL} tabIndex={-1}>
                 <Image src={trivelaShot} alt="Trivela's first screen: clubs and national teams plotted by rating" sizes="(min-width: 1000px) 62vw, 100vw" priority />
               </a>
               <div className="flag-copy">
@@ -105,7 +107,7 @@ export default function Home() {
                   </ul>
                   <p className="acts">
                     <a className="btn" href={TRIVELA_URL}>Open Trivela <Arrow /></a>
-                    <a className="link" href="https://github.com/SonNguyen2914/namson-dev">Read the code <Arrow /></a>
+                    <a className="link" href="https://github.com/SonNguyen2914/namson-dev"><span>Read the code<span className="sr"> (Trivela)</span></span> <Arrow /></a>
                   </p>
                 </div>
               </div>
@@ -118,7 +120,7 @@ export default function Home() {
           {FEATURED.map((p, i) => (
             <article className={`feat${i % 2 ? " alt" : " flip"}`} id={p.id} key={p.id}>
               <div className="wrap feat-in">
-                <a className="shot shot-dark" href={p.links[0].href} aria-label={p.links[0].label}>
+                <a className="shot shot-dark" href={p.links[0].href} tabIndex={-1}>
                   <Image src={SHOTS[p.id as "racetix" | "asteroid"]} alt={SHOT_ALT[p.id]} sizes="(min-width: 1000px) 52vw, 100vw" />
                 </a>
                 <div className="feat-copy">
@@ -130,7 +132,7 @@ export default function Home() {
                     ))}
                   </dl>
                   <ul className="points">{p.points.map((t) => <li key={t}>{t}</li>)}</ul>
-                  <Links links={p.links} />
+                  <Links links={p.links} of={p.name} />
                   <p className="meta">{String(i + 2).padStart(2, "0")} · {p.year} · {p.tag}</p>
                 </div>
               </div>
@@ -148,7 +150,7 @@ export default function Home() {
                   <p className="l-top"><span className="num">{String(i + 2 + FEATURED.length).padStart(2, "0")} · {p.tag}</span><span className="num">{p.year}</span></p>
                   <h3>{p.name}</h3>
                   <p className="body">{p.line}</p>
-                  <Links links={p.links} first="link" />
+                  <Links links={p.links} of={p.name} first="link" />
                 </li>
               ))}
             </ul>

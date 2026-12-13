@@ -48,7 +48,7 @@ export default function SpeedupChart() {
                 {last && <text x={x2 + BAR / 2} y={y(d.nn) - 8} textAnchor="middle" className="val">{d.nn}×</text>}
                 <text x={cx} y={H - B + 22} textAnchor="middle" className="tick">{d.n}</text>
                 <rect
-                  x={L + band * i} y={T - 8} width={band} height={H - T - B + 8 + 30} fill="transparent" tabIndex={0}
+                  x={L + band * i} y={T - 8} width={band} height={H - T - B + 8 + 30} fill="transparent" tabIndex={0} role="img"
                   aria-label={`${d.n} simulations: GPU RK4 ${d.rk4} times, GPU neural network ${d.nn} times`}
                   onPointerEnter={() => setOn(i)} onPointerLeave={() => setOn(null)} onFocus={() => setOn(i)} onBlur={() => setOn(null)}
                 />

@@ -14,17 +14,20 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://namson.dev"),
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/", type: "website", images: ["/work/trivela.webp"] },
+  alternates: { canonical: "/" },
+  // the share picture is app/opengraph-image.png
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/", type: "website", siteName: "Son Nguyen" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-export const viewport: Viewport = { themeColor: "#f4f1ea" };
+// the page has one colour way; say so, or some phones darken it themselves
+export const viewport: Viewport = { themeColor: "#f4f1ea", colorScheme: "light" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
-        <a className="skip" href="#work">Skip to the projects</a>
+        <a className="skip" href="#main">Skip to the content</a>
         {children}
       </body>
     </html>

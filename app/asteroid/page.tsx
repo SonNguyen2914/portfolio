@@ -22,7 +22,9 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/asteroid", type: "article", images: ["/asteroid/heatmap.webp"] },
+  alternates: { canonical: "/asteroid" },
+  // the share picture is app/asteroid/opengraph-image.png
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/asteroid", type: "article", siteName: "Son Nguyen" },
 };
 
 function Arrow() {
@@ -59,7 +61,7 @@ export default function Asteroid() {
         </div>
       </header>
 
-      <main id="work">
+      <main id="main" tabIndex={-1}>
         {/* 1 · what it is, and the headline figure */}
         <section className="hero p-hero">
           <div className="wrap hero-in">
