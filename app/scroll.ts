@@ -221,12 +221,57 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
     keys[Math.min(i, keys.length - 1)].click();
   };
 
+  /* THE NAME HAS A MINIMUM TIME ON SCREEN. It gives way by how far the
+     reader has scrolled, but a fast scroll covers that distance in a
+     moment, and the name (RaceTix's logo takes 1.25 s to draw itself)
+     would never be seen. So the handover also waits: from the moment the
+     stage arrives from below, the name stays for `dwell`, and only then
+     may go, over 450 ms. A reader scrolling at an ordinary pace never
+     meets the wait. It applies only to a scene the reader comes down
+     into: one entered from its end (scrolling back up) or opened part-way
+     is as the scroll says at once. */
+  const dwell = head.querySelector("[data-play]") ? 1900 : 1000;
+  const LONG_AGO = -1e9;                            // an arrival that never waits (a page's own clock starts near zero)
+  let side = 0 /* 1 the scene is still ahead, 2 it has gone by */, here = false, since = 0 /* when it arrived; 0: not yet */, lastP = 0, waitLoop = 0, focused = false;
+  const gate = () => (since ? easeInOut(clamp01((performance.now() - since - dwell) / 450)) : 0);
+  const hand = (p: number) => {
+    const g = gate();
+    const out = easeInOut(span(p, 0.05, 0.2)) * g;  // the name gives way…
+    head.style.opacity = (1 - out).toFixed(3);
+    head.style.transform = `translate3d(0,${(-32 * out).toFixed(1)}px,0)`;
+    const lit = easeInOut(span(p, 0.03, 0.22)) * g; // …as the picture comes up to full
+    media.style.opacity = lerp(0.3, 1, lit).toFixed(3);
+    media.style.transform = `scale(${lerp(1.06, 1, lit).toFixed(4)})`;
+    media.style.filter = lit >= 1 ? "" : `blur(${(10 * (1 - lit)).toFixed(1)}px)`;   // soft behind the name, sharp when it plays
+  };
+  const wait = () => {
+    waitLoop = 0;
+    hand(lastP);
+    if (gate() < 1 && here && !stopped) waitLoop = requestAnimationFrame(wait);
+  };
+  /* every change of state is painted, whether or not the scroll progress itself changed */
+  const kick = () => { if (!waitLoop && !stopped) waitLoop = requestAnimationFrame(wait); };
+
   let travel = 1;
   const off = register({
     last: NaN,
     measure: () => { travel = Math.max(1, track.offsetHeight - stage.offsetHeight); },
     read: () => {
-      if (pinned) return clamp01((BAR - track.getBoundingClientRect().top) / travel);
+      if (pinned) {
+        const r = track.getBoundingClientRect();
+        if (r.top > BAR + window.innerHeight * 0.1) {                                     // still on its way up: the name waits
+          side = 1;
+          if (here) { here = false; since = 0; focused = false; kick(); }
+        } else if (r.bottom <= BAR) {                                                     // gone by: left as finished
+          side = 2;
+          if (here) { here = false; since = LONG_AGO; focused = false; kick(); }
+        } else if (!here) {                                                               // arrived
+          here = true;
+          since = side === 1 && !focused ? performance.now() : LONG_AGO;
+          kick();
+        }
+        return clamp01((BAR - r.top) / travel);
+      }
       if (sim) {                                      // a live picture: from its foot reaching the screen's foot to its top reaching the bar
         const r = media.getBoundingClientRect(), from = window.innerHeight - r.height;
         return clamp01((from - r.top) / Math.max(120, from - BAR));
@@ -241,13 +286,8 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
     },
     draw: (p) => {
       if (pinned) {
-        const out = easeInOut(span(p, 0.05, 0.2));    // the name gives way…
-        head.style.opacity = (1 - out).toFixed(3);
-        head.style.transform = `translate3d(0,${(-32 * out).toFixed(1)}px,0)`;
-        const lit = easeInOut(span(p, 0.03, 0.22));   // …as the picture comes up to full
-        media.style.opacity = lerp(0.3, 1, lit).toFixed(3);
-        media.style.transform = `scale(${lerp(1.06, 1, lit).toFixed(4)})`;
-        media.style.filter = lit >= 1 ? "" : `blur(${(10 * (1 - lit)).toFixed(1)}px)`;   // soft behind the name, sharp when it plays
+        lastP = p;
+        hand(p);
         if (play) seek(span(p, 0.14, 0.97) * (n - 1));
         else if (sim) tell(span(p, 0.14, 0.97));
         else pick(p < 0.44 ? 0 : p < 0.72 ? 1 : 2);
@@ -264,7 +304,10 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
      over it is taken to where the block is lit: focus never sits on
      something dimmed */
   const onFocus = () => {
-    if (!pinned || track.getBoundingClientRect().top < BAR - travel * 0.24) return;
+    if (!pinned) return;
+    focused = true;                                 // focus does not wait for the name, now or when the stage arrives
+    if (since && since !== LONG_AGO) { since = LONG_AGO; hand(lastP); }
+    if (track.getBoundingClientRect().top < BAR - travel * 0.24) return;
     window.scrollTo({ top: window.scrollY + track.getBoundingClientRect().top - BAR + travel * 0.3, behavior: "instant" });
   };
   media.addEventListener("focusin", onFocus);
@@ -274,6 +317,7 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
     stopped = true;
     io?.disconnect();
     if (loop) cancelAnimationFrame(loop);
+    if (waitLoop) cancelAnimationFrame(waitLoop);
     canvas.remove();
     head.style.opacity = ""; head.style.transform = "";
     media.style.opacity = ""; media.style.transform = ""; media.style.filter = "";
