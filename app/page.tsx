@@ -60,6 +60,36 @@ function RaceTixLogo() {
   );
 }
 
+/* TRIVELA'S OWN WORDMARK, the one in every bar of that site
+   (frontend/src/components/Wordmark.tsx): the gold mark is a trivela's
+   path, a low line that bends late with the ball at the end of it, and
+   the letters are Archivo at the top of its width. Here it is the scene's
+   name, and it plays once the scene arrives (app/scroll.ts adds `play`):
+   the ball comes in low from the left, bends late along the mark's own
+   line, which is drawn behind it, and the letters land one after another. Without script or with reduced
+   motion it stands still. */
+function TrivelaLogo() {
+  return (
+    <span className="tv-logo" aria-hidden data-play>
+      <svg className="tv-mark" viewBox="0 0 24 24" focusable="false">
+        <defs>
+          <linearGradient id="tv-run-fade" gradientUnits="userSpaceOnUse" x1="-60" y1="0" x2="2.5" y2="0">
+            <stop offset="0" stopColor="#f5c542" stopOpacity="0" />
+            <stop offset="1" stopColor="#f5c542" />
+          </linearGradient>
+        </defs>
+        {/* the run-up: seen only while the ball is on its way in */}
+        <path className="tv-run" d="M-60 19.5 H2.5" pathLength={1} stroke="url(#tv-run-fade)" />
+        <path className="tv-line" d="M2.5 19.5 C 9 19.5, 15.5 17, 18.2 8.6" pathLength={1} />
+        <circle className="tv-ball" cx="19.2" cy="5.2" r="3.1" />
+      </svg>
+      <span className="tv-word">
+        {[..."TRIVELA"].map((l, i) => <span key={i} style={{ "--i": i } as React.CSSProperties}>{l}</span>)}
+      </span>
+    </span>
+  );
+}
+
 /* Copy set word by word, each word in its own span, so the scroll can
    bring the words in one at a time (app/scroll.ts, `info`). The spaces
    between them stay plain text. A line break written into the copy is
@@ -97,6 +127,8 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
             <p className="scene-kind">{s.kind}</p>
             {s.id === "racetix" ? (
               <h2 className="scene-title scene-title-logo" id={`${s.id}-name`}><span className="sr">{s.name}</span><RaceTixLogo /></h2>
+            ) : s.id === "trivela" ? (
+              <h2 className="scene-title scene-title-logo" id={`${s.id}-name`}><span className="sr">{s.name}</span><TrivelaLogo /></h2>
             ) : (
               <h2 className="scene-title" id={`${s.id}-name`}>{s.name}</h2>
             )}
