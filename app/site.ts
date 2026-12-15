@@ -76,7 +76,7 @@ export const SCENES: Scene[] = [
       { title: "Built with", lines: ["Next.js in front", "FastAPI and Postgres behind"] },
     ],
     tile: {
-      title: "One match, read three times.",
+      title: "One match,\nread three times.",   // the line turns at the comma
       cols: 3,
       items: [
         { name: "Before kickoff", text: ["Every fixture is ranked by the gap between the two sides, never picked. The model’s read is locked ten minutes before kickoff."] },

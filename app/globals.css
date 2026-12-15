@@ -187,14 +187,18 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .info-title { max-width: 15ch; font-size: clamp(2.5rem, 5.6vw, 5rem); line-height: 1.02; letter-spacing: -0.025em; color: var(--panel-ink); font-variation-settings: "opsz" 72; text-wrap: balance; }
 .info-intro { max-width: 34em; font-size: clamp(1.12rem, 1.5vw, 1.32rem); line-height: 1.45; font-weight: 500; color: var(--dim); text-wrap: pretty; }
 .info-intro strong, .tile-cols p strong { font-weight: inherit; color: var(--panel-ink); }
+/* a headline's words are moved one by one by the scroll */
+.info-title .w, .tile-title .w { display: inline-block; }
 
-/* figure N and fact group N share a row, each under its own keyline */
+/* figure N and fact group N share a row, each under its own keyline.
+   A keyline is a painted line, not a border, so the scroll can draw it:
+   `--draw` runs 0 to 1 (app/scroll.ts) and rests at 1. */
 .info-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: repeat(var(--rows, 3), auto); gap: 0 clamp(48px, 6.5vw, 96px); width: 100%; max-width: 920px; }
 .info-stats, .info-specs { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
-.stat { display: grid; align-content: start; gap: 7px; padding: 26px 0 40px; border-top: 1px solid var(--key); font-size: 15px; line-height: 1.35; color: var(--dim); }
+.stat { display: grid; align-content: start; gap: 7px; padding: 27px 0 40px; background: linear-gradient(var(--key), var(--key)) 0 0 / calc(var(--draw, 1) * 100%) 1px no-repeat; font-size: 15px; line-height: 1.35; color: var(--dim); }
 .stat .times { margin-left: -0.05em; }
 .stat strong { font-family: var(--serif); font-weight: 420; font-size: clamp(2.75rem, 4.1vw, 3.6rem); line-height: 1; letter-spacing: -0.025em; color: var(--panel-ink); font-variation-settings: "opsz" 72; font-variant-numeric: lining-nums; white-space: nowrap; }
-.info-specs > div { padding: 30px 0 40px; border-top: 1px solid var(--key); }
+.info-specs > div { padding: 31px 0 40px; background: linear-gradient(var(--key), var(--key)) 0 0 / calc(var(--draw, 1) * 100%) 1px no-repeat; }
 .info-stats > :last-child, .info-specs > :last-child { padding-bottom: 0; }
 .info-specs dt, .info-specs dd { font-size: 17px; line-height: 1.5; }
 .info-specs dt { font-weight: 600; color: var(--panel-ink); }
@@ -206,7 +210,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 /* a column is two rows shared with its neighbours (name, then the rest),
    so the keylines stay level when one name runs to a second line */
 .tile-cols li { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; align-content: start; text-align: center; }
-.tile-cols h4 { align-self: end; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--key); font-size: 19px; line-height: 1.3; font-weight: 600; color: var(--panel-ink); }
+.tile-cols h4 { align-self: end; margin-bottom: 20px; padding-bottom: 19px; background: linear-gradient(var(--key), var(--key)) 50% 100% / calc(var(--draw, 1) * 100%) 1px no-repeat; font-size: 19px; line-height: 1.3; font-weight: 600; color: var(--panel-ink); }
 .tile-value { margin-bottom: 10px; font-family: var(--serif); font-size: clamp(2.5rem, 3.9vw, 3.4rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--panel-ink); font-variation-settings: "opsz" 72; font-variant-numeric: lining-nums; white-space: nowrap; }
 .tile-cols p:not(.tile-value) { font-size: 17px; line-height: 1.47; font-weight: 500; color: var(--dim); text-wrap: pretty; }
 .tile-cols p:not(.tile-value) + p { margin-top: 10px; }
@@ -214,6 +218,11 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .info-end { display: grid; justify-items: center; gap: 20px; }
 .scene-body .acts { justify-content: center; }
 .info-note { max-width: 46ch; text-align: center; font-size: 14px; line-height: 1.5; color: var(--dim); }
+/* a reader with forced colours gets real lines: painted ones are dropped there */
+@media (forced-colors: active) {
+  .stat, .info-specs > div { border-top: 1px solid; }
+  .tile-cols h4 { border-bottom: 1px solid; }
+}
 
 /* a phone: everything from the left edge, figures two across */
 @media (max-width: 699px) {
@@ -222,14 +231,15 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
   .info-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; }
   .info-stats, .info-specs { grid-row: auto; grid-template-rows: none; }
   .info-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
-  .stat, .info-stats > :last-child { padding: 20px 0 32px; }
+  .stat, .info-stats > :last-child { padding: 21px 0 32px; }
   .info-stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .info-specs > div { padding: 24px 0 28px; }
+  .info-specs > div { padding: 25px 0 28px; }
   .stat strong { font-size: clamp(2.1rem, 10.5vw, 2.75rem); }
   .info-tile { justify-items: start; padding: 44px 24px 48px; border-radius: 22px; }
   .tile-title { text-align: left; }
   .tile-cols { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .tile-cols li { text-align: left; }
+  .tile-cols h4 { background-position: 0 100%; }
   .info-end { justify-items: start; }
   .scene-body .acts { justify-content: flex-start; }
   .info-note { text-align: left; }

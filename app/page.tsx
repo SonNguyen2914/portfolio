@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import trivelaShot from "../public/work/trivela.webp";
 import racetixShot from "../public/work/racetix.webp";
@@ -59,9 +60,25 @@ function RaceTixLogo() {
   );
 }
 
+/* Copy set word by word, each word in its own span, so the scroll can
+   bring the words in one at a time (app/scroll.ts, `info`). The spaces
+   between them stay plain text. A line break written into the copy is
+   kept: that is where the line turns, at every width. */
+function Words({ text }: { text: string }) {
+  return <>{text.split("\n").map((line, k) => (
+    <Fragment key={k}>
+      {k ? <br /> : null}
+      {line.split(/( +)/).map((t, i) => (i % 2 ? t : t ? <span className="w" key={i}>{t}</span> : null))}
+    </Fragment>
+  ))}</>;
+}
+
 /* Copy with its key phrases marked ** **: those are set in the brighter ink. */
-function Marked({ text }: { text: string }) {
-  return <>{text.split("**").map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</>;
+function Marked({ text, words = false }: { text: string; words?: boolean }) {
+  return <>{text.split("**").map((t, i) => {
+    const c = words ? <Words text={t} /> : t;
+    return i % 2 ? <strong key={i}>{c}</strong> : <Fragment key={i}>{c}</Fragment>;
+  })}</>;
 }
 
 /* A PROJECT AS A FULL-SCREEN SCENE. The stage is one screen: the
@@ -103,14 +120,15 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
       </div>
       {/* THE INFO SECTION, in the order a reader asks: what is it (one
           claim and a short paragraph), how big (figures beside plain
-          facts), how it works (one panel), where to go. */}
-      <div className="wrap scene-body">
-        <div className="info-head" data-reveal="children">
-          <h3 className="info-title">{s.headline}</h3>
-          <p className="info-intro"><Marked text={s.intro} /></p>
+          facts), how it works (one panel), where to go. Each part arrives
+          with the scroll (app/scroll.ts, `info`). */}
+      <div className="wrap scene-body" data-info>
+        <div className="info-head">
+          <h3 className="info-title"><Words text={s.headline} /></h3>
+          <p className="info-intro"><Marked text={s.intro} words /></p>
         </div>
         <div className="info-grid" style={{ "--rows": s.figs.length } as React.CSSProperties}>
-          <div className="info-stats" data-reveal="children">
+          <div className="info-stats">
             {s.figs.map((f) => (
               <p className="stat" key={f.n}>
                 <strong>{f.n.split("×").map((t, i) => (i ? <span key={i}><span className="times">×</span>{t}</span> : t))}</strong>{" "}
@@ -118,7 +136,7 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
               </p>
             ))}
           </div>
-          <dl className="info-specs" data-reveal="children">
+          <dl className="info-specs">
             {s.specs.map((g) => (
               <div key={g.title}>
                 <dt>{g.title}</dt>
@@ -127,8 +145,8 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
             ))}
           </dl>
         </div>
-        <div className="info-tile" data-reveal>
-          <h3 className="tile-title">{s.tile.title}</h3>
+        <div className="info-tile">
+          <h3 className="tile-title"><Words text={s.tile.title} /></h3>
           <ul className="tile-cols" style={{ "--cols": s.tile.cols } as React.CSSProperties}>
             {s.tile.items.map((it) => (
               <li key={it.name}>

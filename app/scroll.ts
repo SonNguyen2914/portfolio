@@ -13,6 +13,12 @@
 //   reveal  words arrive as they enter: 30px up and into view, by their
 //           own position on the screen, not by a timer. Once shown they
 //           stay shown.
+//   info    the words under a scene arrive in parts, each by its own
+//           place on the screen: the headline word by word, the paragraph
+//           lighting up as it is read, each keyline drawn and its figure
+//           rising from behind it, the panel growing in with its columns
+//           one after another. Eased, so a wheel that moves in steps
+//           still gives motion that flows; once arrived, a part stays.
 //   play    a block with its own entrance (RaceTix's logo) plays it each
 //           time it comes onto the screen.
 //   tone    the top bar turns dark while a dark section is under it.
@@ -139,6 +145,167 @@ function reveal(): () => void {
     off();
     document.removeEventListener("focusin", onFocus);
     items.forEach((el) => { el.style.opacity = ""; el.style.transform = ""; el.style.willChange = ""; });
+  };
+}
+
+// ── info ────────────────────────────────────────────────────────────
+/* `data-info` on the block of words under a scene. Every part has a
+   place where it starts (how far down the screen its top is) and a
+   stretch of scroll over which it arrives. The part does not jump to
+   where the scroll says: it eases there (`run`), so a notched wheel and
+   a fast flick both give a smooth arrival. A figure is never counted up:
+   a number on this page is true at every moment it can be read. */
+type Part = { top: () => number; from: number; over: number; lag: number; want: number; cur: number; els: HTMLElement[]; paint: (t: number) => void };
+const PROPS = ["opacity", "transform", "filter", "clip-path", "will-change", "--draw"];
+const still = (els: HTMLElement[]) => els.forEach((el) => PROPS.forEach((k) => el.style.removeProperty(k)));
+/** up from 14px below and into view */
+const rise = (el: HTMLElement, l: number, by = 14) => {
+  el.style.opacity = l.toFixed(3);
+  el.style.transform = `translate3d(0,${(by * (1 - l)).toFixed(1)}px,0)`;
+};
+/** a figure rises from behind its own baseline, as if from behind the line below it */
+const lift = (el: HTMLElement, l: number) => {
+  const k = ((1 - l) * 112).toFixed(1);
+  el.style.transform = `translate3d(0,${k}%,0)`;
+  el.style.clipPath = `inset(-20% -10% ${k}% -10%)`;
+};
+/** a headline, word after word: each up, into focus and into view */
+const wordsIn = (ws: HTMLElement[], t: number) => {
+  const n = ws.length, w = 0.52;                    // each word takes about half the stretch
+  ws.forEach((el, i) => {
+    const a = (1 - w) * (n > 1 ? i / (n - 1) : 0), l = easeOut(span(t, a, a + w));
+    el.style.opacity = l.toFixed(3);
+    el.style.transform = `translate3d(0,${(58 * (1 - l)).toFixed(1)}%,0)`;
+    el.style.filter = l >= 1 ? "" : `blur(${(9 * (1 - l)).toFixed(1)}px)`;
+  });
+};
+function info(body: HTMLElement): () => void {
+  const one = (q: string, root: ParentNode = body) => root.querySelector<HTMLElement>(q);
+  const parts: Part[] = [];
+  const add = (top: () => number, from: number, over: number, els: HTMLElement[], paint: (t: number) => void) => {
+    const part: Part = { top, from, over, lag: 0, want: 0, cur: 0, els, paint };
+    parts.push(part);
+    return part;
+  };
+  const topOf = (el: HTMLElement) => () => el.getBoundingClientRect().top;
+
+  // 1 · the claim, word by word
+  const title = one(".info-title");
+  if (title) { const ws = all(".w", title); add(topOf(title), 0.98, 0.4, ws, (t) => wordsIn(ws, t)); }
+
+  // 2 · the paragraph lights up in reading order, a few words at a time
+  const intro = one(".info-intro");
+  if (intro) {
+    const ws = all(".w", intro), n = ws.length, w = 0.3;
+    add(topOf(intro), 0.92, 0.44, ws, (t) => ws.forEach((el, i) => {
+      const a = (1 - w) * (n > 1 ? i / (n - 1) : 0);
+      el.style.opacity = lerp(0.16, 1, span(t, a, a + w)).toFixed(3);
+    }));
+  }
+
+  // 3 · each row: its line is drawn, the figure rises from behind it, the facts follow
+  const rows: { el: HTMLElement; part: Part }[] = [];
+  all(".stat", body).forEach((stat) => {
+    const num = stat.querySelector<HTMLElement>("strong"), label = stat.querySelector<HTMLElement>(":scope > span");
+    if (!num || !label) return;
+    rows.push({ el: stat, part: add(topOf(stat), 0.95, 0.34, [stat, num, label], (t) => {
+      stat.style.setProperty("--draw", easeInOut(span(t, 0, 0.6)).toFixed(3));
+      lift(num, easeOut(span(t, 0.14, 0.86)));
+      rise(label, easeOut(span(t, 0.5, 1)), 8);
+    }) });
+  });
+  all(".info-specs > div", body).forEach((g) => {
+    const lines = [...g.children] as HTMLElement[];
+    add(topOf(g), 0.95, 0.34, [g, ...lines], (t) => {
+      g.style.setProperty("--draw", easeInOut(span(t, 0.12, 0.72)).toFixed(3));
+      lines.forEach((el, j) => rise(el, easeOut(span(t, Math.min(0.5, 0.24 + 0.1 * j), Math.min(1, 0.78 + 0.1 * j)))));
+    });
+  });
+
+  // 4 · the panel grows in; its headline, then its columns one after another
+  const tile = one(".info-tile");
+  let s = 1, y = 0, mid = 0;                          // what the panel wears now, and where its middle rests
+  const cols: { el: HTMLElement; part: Part }[] = [];
+  if (tile) {
+    const ws = all(".tile-title .w", tile);
+    const restTop = () => {                           // where the panel rests, without what it wears
+      const r = tile.getBoundingClientRect(), h = r.height / s, top = r.top - y - (h * (1 - s)) / 2;
+      mid = top + h / 2;
+      return top;
+    };
+    add(restTop, 1, 0.56, [tile, ...ws], (t) => {
+      const g = easeOut(span(t, 0, 0.78));
+      s = lerp(0.9, 1, g); y = 72 * (1 - g);
+      tile.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
+      tile.style.opacity = span(t, 0, 0.32).toFixed(3);
+      tile.style.willChange = "transform, opacity";
+      wordsIn(ws, span(t, 0.3, 1));
+    });
+    all(".tile-cols > li", tile).forEach((li) => {
+      const name = li.querySelector<HTMLElement>("h4"), rest = [...(li.querySelector(":scope > div")?.children ?? [])] as HTMLElement[];
+      if (!name) return;
+      cols.push({ el: li, part: add(() => mid + (li.getBoundingClientRect().top - y - mid) / s, 0.93, 0.36, [name, ...rest], (t) => {
+        rise(name, easeOut(span(t, 0, 0.5)), 16);
+        name.style.setProperty("--draw", easeInOut(span(t, 0.08, 0.72)).toFixed(3));
+        rest.forEach((el, j) => {
+          const l = easeOut(span(t, Math.min(0.55, 0.26 + 0.12 * j), Math.min(1, 0.8 + 0.12 * j)));
+          if (el.classList.contains("tile-value")) { lift(el, l); el.style.opacity = span(l, 0, 0.3).toFixed(3); } else rise(el, l);
+        });
+      }) });
+    });
+  }
+
+  /* parts that sit side by side arrive left to right: each starts a little later than its neighbour */
+  const stagger = (group: { el: HTMLElement; part: Part }[], step: number) => {
+    const seen = new Map<number, number>();
+    group.forEach(({ el, part }) => { const k = seen.get(el.offsetTop) ?? 0; seen.set(el.offsetTop, k + 1); part.lag = k * step; });
+  };
+
+  let loop = 0, prev = 0, first = true, done = false, stopped = false;
+  const run = (now: number) => {
+    loop = 0;
+    const k = 1 - Math.exp(-Math.max(8, Math.min(64, now - prev)) / 130);
+    prev = now;
+    let moving = false, left = 0;
+    for (const p of parts) {
+      if (p.cur !== p.want) {
+        p.cur += (p.want - p.cur) * k;
+        if (p.want - p.cur < 0.003) p.cur = p.want; else moving = true;
+        if (p.cur >= 1) still(p.els); else p.paint(p.cur);
+      }
+      if (p.cur < 1) left++;
+    }
+    if (!left) done = true;
+    else if (moving && !stopped) loop = requestAnimationFrame(run);
+  };
+  const off = register({
+    last: NaN,
+    measure: () => { stagger(rows, 0.05); stagger(cols, 0.07); },
+    read: () => {
+      if (done) return -1;
+      const vh = window.innerHeight, r = body.getBoundingClientRect();
+      if (!first && r.top > vh * 1.5) return 0;       // still far below: nothing to work out
+      let sum = 0;
+      for (const p of parts) {
+        if (p.want < 1) p.want = Math.max(p.want, clamp01((vh * (p.from - p.lag) - p.top()) / (vh * p.over)));
+        sum += p.want;
+      }
+      return sum;
+    },
+    draw: () => {
+      if (first) {                                    // a page opened part-way down: what is already past is simply there
+        first = false;
+        for (const p of parts) { p.cur = p.want; if (p.cur >= 1) still(p.els); else p.paint(p.cur); }
+        return;
+      }
+      if (!loop && !done) { prev = performance.now(); loop = requestAnimationFrame(run); }
+    },
+  });
+  return () => {
+    off();
+    stopped = true;
+    if (loop) cancelAnimationFrame(loop);
+    parts.forEach((p) => still(p.els));
   };
 }
 
@@ -371,7 +538,7 @@ function setup(): () => void {
   const tracks = all("[data-scene]");
   const pinned = tracks.length > 0 && window.matchMedia(PIN).matches;
   hold(pinned);                                       // first: it changes the page's height
-  const offs = [...tracks.map((t) => scene(t, pinned)), reveal(), playOnArrival()];
+  const offs = [...tracks.map((t) => scene(t, pinned)), ...all("[data-info]").map(info), reveal(), playOnArrival()];
   return () => { offs.forEach((f) => f()); hold(false); };
 }
 
