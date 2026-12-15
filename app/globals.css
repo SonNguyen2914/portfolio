@@ -156,8 +156,8 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 
 .points { width: 100%; border-top: 1px solid var(--line); }
 .points li { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 16px; line-height: 1.45; }
-.flag .points, .flag .points li, .scene .points, .scene .points li { border-color: var(--panel-line); }
-.flag .points li, .scene .points li { color: var(--panel-ink); }
+.flag .points, .flag .points li { border-color: var(--panel-line); }
+.flag .points li { color: var(--panel-ink); }
 
 /* ── 2 and 3 · a project as a scene ─────────────────────────────────
    The stage is the project's own recording, edge to edge, on the
@@ -179,17 +179,61 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .scene-media canvas.live { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 240ms ease; }
 .scene-media canvas.live.on { opacity: 1; }
 
-.scene-body { display: grid; justify-items: center; gap: clamp(48px, 8vh, 88px); padding-block: clamp(88px, 14vh, 168px); }
-.scene-lede { max-width: 30ch; text-align: center; font-family: var(--serif); font-size: clamp(1.6rem, 2.9vw, 2.75rem); line-height: 1.18; letter-spacing: -0.015em; color: var(--panel-ink-2); font-variation-settings: "opsz" 48; text-wrap: balance; }
-.scene-lede strong { font-weight: inherit; color: var(--panel-ink); }
-.scene-facts { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 72px; align-items: start; width: 100%; max-width: 1040px; }
-.scene-facts-one { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
-.scene-figs { display: grid; gap: 0; border-top: 1px solid var(--panel-line); }
-.scene-figs > div { padding: 20px 0 22px; border-bottom: 1px solid var(--panel-line); }
-.scene-figs dt { font-family: var(--serif); font-size: clamp(3rem, 5vw, 4.75rem); line-height: 1; letter-spacing: -0.025em; color: var(--panel-ink); font-variation-settings: "opsz" 72; }
-.scene-figs dd { margin-top: 8px; font-size: 16px; color: var(--panel-ink-2); }
-.scene .points li { padding: 18px 0; font-size: clamp(1rem, 1.35vw, 1.2rem); }
+/* THE INFO SECTION under each scene. Four parts on the scene's own
+   ground: one claim with a short paragraph, figures beside plain facts,
+   one lifted panel, the ways out. Centred on a desk, set left on a phone. */
+.scene-body { --key: rgba(244, 241, 234, 0.26); --dim: #a5a29a; display: grid; justify-items: center; gap: clamp(72px, 11vh, 128px); padding-block: clamp(96px, 15vh, 176px); }
+.info-head { display: grid; justify-items: center; gap: clamp(22px, 3.2vh, 36px); text-align: center; }
+.info-title { max-width: 15ch; font-size: clamp(2.5rem, 5.6vw, 5rem); line-height: 1.02; letter-spacing: -0.025em; color: var(--panel-ink); font-variation-settings: "opsz" 72; text-wrap: balance; }
+.info-intro { max-width: 34em; font-size: clamp(1.12rem, 1.5vw, 1.32rem); line-height: 1.45; font-weight: 500; color: var(--dim); text-wrap: pretty; }
+.info-intro strong, .tile-cols p strong { font-weight: inherit; color: var(--panel-ink); }
+
+/* figure N and fact group N share a row, each under its own keyline */
+.info-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: repeat(var(--rows, 3), auto); gap: 0 clamp(48px, 6.5vw, 96px); width: 100%; max-width: 920px; }
+.info-stats, .info-specs { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+.stat { display: grid; align-content: start; gap: 7px; padding: 26px 0 40px; border-top: 1px solid var(--key); font-size: 15px; line-height: 1.35; color: var(--dim); }
+.stat .times { margin-left: -0.05em; }
+.stat strong { font-family: var(--serif); font-weight: 420; font-size: clamp(2.75rem, 4.1vw, 3.6rem); line-height: 1; letter-spacing: -0.025em; color: var(--panel-ink); font-variation-settings: "opsz" 72; font-variant-numeric: lining-nums; white-space: nowrap; }
+.info-specs > div { padding: 30px 0 40px; border-top: 1px solid var(--key); }
+.info-stats > :last-child, .info-specs > :last-child { padding-bottom: 0; }
+.info-specs dt, .info-specs dd { font-size: 17px; line-height: 1.5; }
+.info-specs dt { font-weight: 600; color: var(--panel-ink); }
+.info-specs dd { font-weight: 500; color: var(--dim); }
+
+.info-tile { display: grid; justify-items: center; gap: clamp(40px, 6vh, 64px); width: 100%; max-width: 1056px; padding: clamp(56px, 9vh, 96px) clamp(28px, 6vw, 88px); border-radius: 28px; background: color-mix(in srgb, var(--panel-ink) 7%, var(--stage)); }
+.tile-title { max-width: 16ch; text-align: center; font-size: clamp(2rem, 3.9vw, 3.5rem); line-height: 1.05; letter-spacing: -0.022em; color: var(--panel-ink); font-variation-settings: "opsz" 60; text-wrap: balance; }
+.tile-cols { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 48px clamp(32px, 5vw, 72px); width: 100%; }
+/* a column is two rows shared with its neighbours (name, then the rest),
+   so the keylines stay level when one name runs to a second line */
+.tile-cols li { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; align-content: start; text-align: center; }
+.tile-cols h4 { align-self: end; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--key); font-size: 19px; line-height: 1.3; font-weight: 600; color: var(--panel-ink); }
+.tile-value { margin-bottom: 10px; font-family: var(--serif); font-size: clamp(2.5rem, 3.9vw, 3.4rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--panel-ink); font-variation-settings: "opsz" 72; font-variant-numeric: lining-nums; white-space: nowrap; }
+.tile-cols p:not(.tile-value) { font-size: 17px; line-height: 1.47; font-weight: 500; color: var(--dim); text-wrap: pretty; }
+.tile-cols p:not(.tile-value) + p { margin-top: 10px; }
+
+.info-end { display: grid; justify-items: center; gap: 20px; }
 .scene-body .acts { justify-content: center; }
+.info-note { max-width: 46ch; text-align: center; font-size: 14px; line-height: 1.5; color: var(--dim); }
+
+/* a phone: everything from the left edge, figures two across */
+@media (max-width: 699px) {
+  .scene-body { justify-items: start; gap: 64px; padding-block: 80px 96px; }
+  .info-head { justify-items: start; text-align: left; }
+  .info-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; }
+  .info-stats, .info-specs { grid-row: auto; grid-template-rows: none; }
+  .info-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .stat, .info-stats > :last-child { padding: 20px 0 32px; }
+  .info-stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .info-specs > div { padding: 24px 0 28px; }
+  .stat strong { font-size: clamp(2.1rem, 10.5vw, 2.75rem); }
+  .info-tile { justify-items: start; padding: 44px 24px 48px; border-radius: 22px; }
+  .tile-title { text-align: left; }
+  .tile-cols { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .tile-cols li { text-align: left; }
+  .info-end { justify-items: start; }
+  .scene-body .acts { justify-content: flex-start; }
+  .info-note { text-align: left; }
+}
 
 /* RACETIX'S LOGO as the scene's name. The rules and timings are the
    RaceTix site's own (web/public/app.css); `play` is added by script once
@@ -299,7 +343,6 @@ html[data-pin="on"] .scene-media { width: min(100%, calc((100svh - 65px) * var(-
   :root { --gut: 24px; }
   .hero { min-height: 0; padding-block: 64px; }
   .hero-in, .foot-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .scene-facts { grid-template-columns: minmax(0, 1fr); gap: 40px; max-width: 640px; }
   .toc a { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
   .thumb { width: clamp(96px, 18vw, 160px); }
   .thumb-count { font-size: clamp(1.5rem, 4vw, 2rem); }
@@ -339,7 +382,12 @@ html[data-pin="on"] .scene-media { width: min(100%, calc((100svh - 65px) * var(-
   h3 { font-size: 2.4rem; }
   .foot-name { font-size: 5rem; }
   .scene-kind { font-size: 14px; }
-  .scene-figs dd { font-size: 16px; }
+  .info-grid { max-width: 1040px; }
+  .info-tile { max-width: 1200px; border-radius: 32px; }
+  .stat { font-size: 16px; }
+  .info-specs dt, .info-specs dd, .tile-cols p:not(.tile-value) { font-size: 19px; }
+  .tile-cols h4 { font-size: 21px; }
+  .info-note { font-size: 15px; }
   .lede { font-size: 1.45rem; }
   .meta, .num { font-size: 14px; }
   .btn, .link { font-size: 17px; min-height: 48px; }
@@ -367,8 +415,16 @@ html[data-pin="on"] .scene-media { width: min(100%, calc((100svh - 65px) * var(-
   h3 { font-size: 2.9rem; }
   .foot-name { font-size: 6rem; }
   .scene-kind { font-size: 16px; }
-  .scene-figs dd { font-size: 19px; }
-  .scene-facts { max-width: 1280px; }
+  .info-title { font-size: 6.25rem; }
+  .info-intro { font-size: 1.6rem; }
+  .info-grid { max-width: 1280px; }
+  .info-tile { max-width: 1480px; border-radius: 40px; }
+  .tile-title { font-size: 4.25rem; }
+  .stat { font-size: 19px; }
+  .stat strong, .tile-value { font-size: 4.5rem; }
+  .info-specs dt, .info-specs dd, .tile-cols p:not(.tile-value) { font-size: 22px; }
+  .tile-cols h4 { font-size: 24px; }
+  .info-note { font-size: 17px; }
   .lede { font-size: 1.75rem; }
   .meta, .num { font-size: 16px; }
   .btn, .link { font-size: 20px; min-height: 56px; }

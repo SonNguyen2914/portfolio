@@ -59,6 +59,11 @@ function RaceTixLogo() {
   );
 }
 
+/* Copy with its key phrases marked ** **: those are set in the brighter ink. */
+function Marked({ text }: { text: string }) {
+  return <>{text.split("**").map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</>;
+}
+
 /* A PROJECT AS A FULL-SCREEN SCENE. The stage is one screen: the
    project's own recording edge to edge on its own background, with the
    name over it. On a desktop the stage holds while the reader scrolls
@@ -66,7 +71,6 @@ function RaceTixLogo() {
    per step of scroll. The words come after, on the same ground. Without
    script the name sits above a still picture and nothing is hidden. */
 function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
-  const lede = s.lede.split("**");
   return (
     <section className="scene" id={s.id} aria-labelledby={`${s.id}-name`} data-dark
       style={{ "--stage": s.stage, "--ar": String(s.ratio) } as React.CSSProperties}>
@@ -97,21 +101,50 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
           )}
         </div>
       </div>
+      {/* THE INFO SECTION, in the order a reader asks: what is it (one
+          claim and a short paragraph), how big (figures beside plain
+          facts), how it works (one panel), where to go. */}
       <div className="wrap scene-body">
-        <p className="scene-lede" data-reveal>
-          {lede.map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}
-        </p>
-        <div className={`scene-facts${s.figs.length ? "" : " scene-facts-one"}`}>
-          {s.figs.length ? (
-            <dl className="scene-figs">
-              {s.figs.map((f) => (
-                <div key={f.n} data-reveal><dt>{f.n}</dt><dd>{f.label}</dd></div>
-              ))}
-            </dl>
-          ) : null}
-          <ul className="points" data-reveal="children">{s.points.map((t) => <li key={t}>{t}</li>)}</ul>
+        <div className="info-head" data-reveal="children">
+          <h3 className="info-title">{s.headline}</h3>
+          <p className="info-intro"><Marked text={s.intro} /></p>
         </div>
-        <Links links={s.links} of={s.name} />
+        <div className="info-grid" style={{ "--rows": s.figs.length } as React.CSSProperties}>
+          <div className="info-stats" data-reveal="children">
+            {s.figs.map((f) => (
+              <p className="stat" key={f.n}>
+                <strong>{f.n.split("×").map((t, i) => (i ? <span key={i}><span className="times">×</span>{t}</span> : t))}</strong>{" "}
+                <span>{f.label}</span>
+              </p>
+            ))}
+          </div>
+          <dl className="info-specs" data-reveal="children">
+            {s.specs.map((g) => (
+              <div key={g.title}>
+                <dt>{g.title}</dt>
+                {g.lines.map((l) => <dd key={l}>{l}</dd>)}
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="info-tile" data-reveal>
+          <h3 className="tile-title">{s.tile.title}</h3>
+          <ul className="tile-cols" style={{ "--cols": s.tile.cols } as React.CSSProperties}>
+            {s.tile.items.map((it) => (
+              <li key={it.name}>
+                <h4>{it.name}</h4>
+                <div>
+                  {it.value ? <p className="tile-value">{it.value}</p> : null}
+                  {it.text.map((t) => <p key={t}><Marked text={t} /></p>)}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="info-end">
+          <Links links={s.links} of={s.name} />
+          {s.note ? <p className="info-note" data-reveal>{s.note}</p> : null}
+        </div>
       </div>
     </section>
   );

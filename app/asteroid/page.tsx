@@ -5,7 +5,7 @@ import heatmap from "../../public/asteroid/heatmap.webp";
 import hist from "../../public/asteroid/distance-hist.webp";
 import accuracy from "../../public/asteroid/surrogate-accuracy.webp";
 import { GITHUB } from "../site";
-import { RUNS } from "./data";
+import { METHODS, RUNS } from "./data";
 import SpeedupChart from "./SpeedupChart";
 import Footer from "../Footer";
 import ScrollEffects from "../ScrollEffects";
@@ -31,12 +31,6 @@ export const metadata: Metadata = {
 function Arrow() {
   return <span className="arr" aria-hidden>→</span>;
 }
-
-const METHODS = [
-  { name: "CPU baseline", time: "44.5 s", rate: "22,000", speed: "1×" },
-  { name: "GPU, RK4 in CUDA", time: "1.11 s", rate: "905,000", speed: "40×" },
-  { name: "GPU, neural network", time: "0.36 s", rate: "2,800,000", speed: "125×" },
-];
 
 const SETTINGS: [string, string][] = [
   ["Hardware", "NVIDIA A40, 48 GB, on NCSA Delta, CUDA 12.8"],
