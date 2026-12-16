@@ -397,7 +397,8 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
      meets the wait. It applies only to a scene the reader comes down
      into: one entered from its end (scrolling back up) or opened part-way
      is as the scroll says at once. */
-  const dwell = head.querySelector("[data-play]") ? 1900 : 1000;
+  const own = head.querySelector<HTMLElement>("[data-play]");
+  const dwell = own ? Number(own.dataset.dwell) || 1900 : 1000;   // an entrance may say how long it takes (data-dwell, in ms)
   const LONG_AGO = -1e9;                            // an arrival that never waits (a page's own clock starts near zero)
   let side = 0 /* 1 the scene is still ahead, 2 it has gone by */, here = false, since = 0 /* when it arrived; 0: not yet */, lastP = 0, waitLoop = 0, focused = false;
   const gate = () => (since ? easeInOut(clamp01((performance.now() - since - dwell) / 450)) : 0);

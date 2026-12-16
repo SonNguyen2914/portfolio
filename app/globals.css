@@ -272,73 +272,22 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 @keyframes lg-flag { 0% { opacity: 0; } 40% { opacity: 1; } 70% { opacity: 0.2; } 100% { opacity: 1; } }
 @keyframes lg-draw { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
 
-/* TRIVELA'S WORDMARK as the scene's name: that site's own mark and
-   letters (its colours, its Archivo at full width), in the proportions
-   of its large size. `play` is added by script once the reader has
-   arrived. The ball comes in low from the left behind a fading streak,
-   then takes the mark's own curve and bends late (thirteen points along
-   the whole flight, quick at first and slowing); the mark's line is
-   drawn behind it at the distance it rests at; the letters rise into
-   place leaning, then stand up. Without script the wordmark simply stands. */
-.tv-logo { display: inline-flex; align-items: center; gap: 0.5em; font-size: clamp(2.1rem, 6.3vw, 7rem); line-height: 1; white-space: nowrap; color: #f5f5f7; }
-.tv-mark { flex: none; width: 0.654em; height: 0.654em; overflow: visible; }
-.tv-line, .tv-run { fill: none; stroke-width: 2.6; stroke-linecap: round; }
-.tv-line { stroke: #f5c542; stroke-dasharray: 1; }
-.tv-run { stroke-dasharray: 0.22 3; opacity: 0; }
-.tv-ball { fill: #f5c542; transform-box: fill-box; transform-origin: center; }
-.tv-word { margin-right: -0.16em; font-family: "Archivo Variable", var(--sans); font-stretch: 125%; font-weight: 700; letter-spacing: 0.16em; }
-.tv-word span { display: inline-block; }
-.tv-logo.armed:not(.play) { opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .tv-logo.play .tv-ball { animation: tv-fly 0.95s linear both; }
-  .tv-logo.play .tv-line { animation: tv-trail 0.95s linear both; }
-  .tv-logo.play .tv-run { animation: tv-run 0.95s linear both; }
-  .tv-logo.play .tv-word span { animation: tv-letter 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.36s + var(--i) * 0.055s) both; }
-}
-/* the ball is a little smaller in flight and settles with a small bounce; the size is part of the same transform, after the move, so it never shortens the flight */
-@keyframes tv-fly {
-  0% { transform: translate(-79.2px, 14.3px) scale(0.7); }
-  7% { transform: translate(-65.34px, 14.3px) scale(0.7); }
-  14% { transform: translate(-52.87px, 14.3px) scale(0.7); }
-  21% { transform: translate(-41.74px, 14.3px) scale(0.7); }
-  28% { transform: translate(-31.91px, 14.3px) scale(0.7); }
-  35% { transform: translate(-23.33px, 14.3px) scale(0.7); }
-  42% { transform: translate(-15.95px, 14.29px) scale(0.7); }
-  50% { transform: translate(-9.11px, 12.87px) scale(0.7); }
-  58% { transform: translate(-4.54px, 9.67px) scale(0.7); }
-  67% { transform: translate(-1.92px, 5.74px) scale(0.74); }
-  77% { transform: translate(-0.72px, 2.44px) scale(0.9); }
-  88% { transform: translate(-0.15px, 0.51px) scale(1.14); }
-  100% { transform: translate(0px, 0px) scale(1); }
-}
-@keyframes tv-trail {
-  0%, 42% { stroke-dashoffset: 1; opacity: 0; }
-  43% { opacity: 1; }
-  50% { stroke-dashoffset: 0.795; }
-  58% { stroke-dashoffset: 0.523; }
-  67% { stroke-dashoffset: 0.293; }
-  77% { stroke-dashoffset: 0.123; }
-  88% { stroke-dashoffset: 0.026; }
-  100% { stroke-dashoffset: 0; opacity: 1; }
-}
-@keyframes tv-run {
-  0% { stroke-dashoffset: 0.277; opacity: 1; }
-  7% { stroke-dashoffset: 0.055; }
-  14% { stroke-dashoffset: -0.145; }
-  21% { stroke-dashoffset: -0.323; }
-  28% { stroke-dashoffset: -0.48; }
-  35% { stroke-dashoffset: -0.617; }
-  42% { stroke-dashoffset: -0.735; }
-  50% { stroke-dashoffset: -0.848; opacity: 1; }
-  58% { stroke-dashoffset: -0.937; }
-  67% { stroke-dashoffset: -1.013; opacity: 0; }
-  100% { stroke-dashoffset: -1.11; opacity: 0; }
-}
-@keyframes tv-letter {
-  from { transform: translate3d(0, 105%, 0) skewX(-16deg); clip-path: inset(-10% -40% 105% -40%); opacity: 0; }
-  35% { opacity: 1; }
-  to { transform: translate3d(0, 0, 0) skewX(0deg); clip-path: inset(-10% -40% 0% -40%); opacity: 1; }
-}
+/* TRIVELA'S NAME as the scene's title, made of its clubs: one dot for each
+   club on the site's rating plane (app/trivela-dots). The box is the
+   finished name; the canvas is larger than it, so the dots have room to
+   fly and the scale has room to stand below. `play` is added by script
+   once the reader has arrived. While the scale is up, its own line of
+   words stands where the scene's line is, so the scene's line waits and
+   comes back when the name is whole (`named`). Without script, and with
+   reduced motion, the still drawing stands and nothing waits. */
+.tv-dots { display: block; position: relative; width: clamp(280px, 56vw + 90px, 860px); color: #f5f5f7; font-family: var(--mono); }
+.tv-dots-still { display: block; width: 100%; height: 100%; overflow: visible; }
+.tv-dots canvas { display: none; position: absolute; pointer-events: none; }
+.tv-dots.live .tv-dots-still { visibility: hidden; }
+.tv-dots.live canvas { display: block; }
+.tv-dots.armed:not(.play) { opacity: 0; }
+.scene-head:has(.tv-dots) .scene-tag { transition: opacity 420ms ease; }
+.scene-head:has(.tv-dots.armed:not(.named)) .scene-tag { opacity: 0; transition-duration: 0ms; }
 
 /* TRIVELA'S SCENE carries the landing page's own first screen, live
    (app/trivela-hero). `.tv` gives it the tokens it reads on Trivela's own
@@ -349,14 +298,17 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 @font-face { font-family: "Archivo Variable"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
   src: url(/fonts/archivo-latin-wdth-normal.woff2) format("woff2-variations");
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* Trivela's league colours: read by its live first screen (.tv) and by the name made of its clubs (.tv-dots) */
+.tv, .tv-dots {
+  --lg-mls: #53c8f5; --lg-epl: #a78bfa; --lg-laliga: #ff7a70; --lg-ligamx: #5fe0a0; --lg-cup: #f5c542; --lg-ucl: #f174cc;
+  --lg-bundesliga: #35b9dd; --lg-seriea: #7bd943; --lg-ligue1: #c86ef5; --lg-eredivisie: #ff7a2e; --lg-eflcup: #0e9cfb;
+  --lg-unl: #8192fd; --lg-cnl: #ed5edf; --lg-afcon: #e699cc; --lg-uel: #2eac1e;
+}
 .tv {
   --bs-bg: #050507; --bs-elev: #0b0b10; --bs-elev2: #121218;
   --ink-hi: #f5f5f7; --ink-mid: #a2a2ab; --ink-low: #797983; --ink-faint: #5d5d67;
   --line: rgba(255, 255, 255, 0.07); --line-strong: rgba(255, 255, 255, 0.16);
   --brand: #f5c542; --accent: #f5c542; --neg: #f87171;
-  --lg-mls: #53c8f5; --lg-epl: #a78bfa; --lg-laliga: #ff7a70; --lg-ligamx: #5fe0a0; --lg-cup: #f5c542; --lg-ucl: #f174cc;
-  --lg-bundesliga: #35b9dd; --lg-seriea: #7bd943; --lg-ligue1: #c86ef5; --lg-eredivisie: #ff7a2e; --lg-eflcup: #0e9cfb;
-  --lg-unl: #8192fd; --lg-cnl: #ed5edf; --lg-afcon: #e699cc; --lg-uel: #2eac1e;
   --font-archivo: "Archivo Variable", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --tap-floor: 44px; --topbar-h: 65px;
   min-height: 0 !important; width: 100%; text-align: left; line-height: 1.5; font-size: 16px;
