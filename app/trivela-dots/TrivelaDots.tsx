@@ -103,7 +103,11 @@ export default function TrivelaDots() {
     /* scroll.ts speaks through two classes: `armed` (wait, unseen) and `play` (the reader has arrived) */
     const sync = () => {
       const play = el.classList.contains("play");
-      if (play && !playing) { playing = true; began = performance.now(); name(false); if (!frame) frame = requestAnimationFrame(tick); }
+      if (play && !playing) {
+        /* the canvas still holds the finished name, and the class that has just arrived makes it visible at once: empty it now, before the next paint, or the whole name shows for one frame ahead of its own entrance */
+        playing = true; began = performance.now(); name(false); draw(0);
+        if (!frame) frame = requestAnimationFrame(tick);
+      }
       else if (!play && playing) { playing = false; if (frame) { cancelAnimationFrame(frame); frame = 0; } name(false); draw(LENGTH); }
     };
 
