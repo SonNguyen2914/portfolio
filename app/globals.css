@@ -315,20 +315,64 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 }
 .tv :focus-visible { outline: 2px solid var(--ink-hi); outline-offset: 2px; border-radius: 4px; }
 .scene-media-live { width: 100% !important; min-width: 0; aspect-ratio: auto !important; justify-self: stretch; }
+/* THE RACETIX SCENE holds the site itself in a frame (app/RaceTixLive.tsx):
+   a strip that says what it is and hands it over, the frame under it over
+   the still picture. The frame is looked at, not touched, until the reader
+   takes it: a page that scrolls must not stop on a map that zooms. */
+.scene-media-frame { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); width: 100% !important; aspect-ratio: auto !important; height: min(86svh, 780px); background: var(--stage); border-block: 1px solid rgba(255, 255, 255, 0.09); overflow: hidden; }
+.scene-media-frame img { grid-area: 2 / 1; min-height: 0; object-position: 50% 0; }
+.frame-strip { grid-area: 1 / 1; min-width: 0; display: flex; align-items: center; gap: 8px 20px; min-height: 48px; padding: 0 var(--gut); background: #121318; border-bottom: 1px solid rgba(255, 255, 255, 0.09); color: var(--panel-ink-2); font-size: 0.875rem; }
+.frame-where { display: flex; align-items: baseline; gap: 12px; min-width: 0; margin-right: auto; white-space: nowrap; overflow: hidden; }
+.frame-say { color: var(--panel-ink); }
+.frame-url { font-family: var(--mono); font-size: 13px; letter-spacing: 0.01em; overflow: hidden; text-overflow: ellipsis; }
+.frame-use, .frame-out { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; color: var(--panel-ink); white-space: nowrap; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.28); text-underline-offset: 4px; }
+.frame-use[hidden] { display: none; }
+.frame-out { color: var(--panel-ink-2); }
+.frame { grid-area: 2 / 1; z-index: 1; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity 320ms ease; color-scheme: dark; }
+.scene-media-frame[data-frame] .frame { opacity: 1; }
+.scene-media-frame[data-frame="on"] .frame { pointer-events: auto; }
+.scene-media-frame[data-frame="on"] { outline: 2px solid var(--panel-accent); outline-offset: -2px; }
+.frame-cover { grid-area: 2 / 1; z-index: 2; display: grid; place-items: end center; padding: 0 0 28px; border: 0; background: none; font: inherit; color: var(--panel-ink); cursor: pointer; }
+.frame-cover[hidden] { display: none; }
+.frame-cover span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: rgba(18, 19, 24, 0.86); border: 1px solid rgba(255, 255, 255, 0.2); font-size: 0.9375rem; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease; }
+.frame-cover:focus-visible { outline-offset: -4px; }
+@media (hover: hover) and (pointer: fine) {
+  .frame-cover:hover span { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.42); background: rgba(28, 29, 36, 0.92); transition-duration: 160ms; }
+  .frame-use:hover, .frame-out:hover { text-decoration-color: currentColor; }
+}
+.frame-cover:active span { transform: translateY(1px) scale(0.985); transition-duration: 90ms; }
+@media (max-width: 699px) {
+  .frame-url { display: none; }
+  .frame-strip { gap: 8px 14px; }
+  .scene-media-frame[data-frame="on"] .frame-out { display: none; }
+}
+html[data-pin="on"] .scene-media-frame { height: 100%; justify-self: stretch; }
 /* THE ASTEROID SCENE runs the project's simulation on a canvas over the
    still picture (app/AsteroidSim.tsx). It takes the whole width, and the
-   whole stage where the stage holds; one line under it says what the
-   reader is looking at, in that run's own numbers. */
+   whole stage where the stage holds. The words on it are the run's own:
+   the day and what is happening (top), the share counted so far (foot). */
 .scene-media-sim { width: 100% !important; aspect-ratio: 16 / 10 !important; overflow: hidden; }
 .scene-media-sim canvas.sim { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 320ms ease; }
 .scene-media-sim canvas.sim.on { opacity: 1; }
-.sim-note { position: absolute; left: var(--gut); right: var(--gut); bottom: 20px; z-index: 1; display: grid; gap: 4px; font-family: var(--mono); font-size: 13px; line-height: 1.5; letter-spacing: 0.01em; color: var(--panel-ink); text-wrap: balance; }
-.sim-note span { color: var(--panel-ink-2); }
-/* on a narrow screen the line sits under the picture, not on it */
+.sim-hud { position: absolute; inset: 0; z-index: 1; pointer-events: none; display: grid; grid-template: "step step" auto ". ." 1fr "tally note" auto / minmax(0, 1fr) auto; gap: 0 32px; padding: 30px var(--gut) 28px; color: var(--panel-ink); }
+.sim-hud[hidden] { display: none; }
+.sim-step { grid-area: step; display: grid; gap: 8px; max-width: 23rem; }
+.sim-day { font-family: var(--mono); font-size: 13px; line-height: 1.5; letter-spacing: 0.01em; color: var(--panel-ink-2); font-variant-numeric: tabular-nums; }
+.sim-say { font-size: clamp(1rem, 0.78rem + 0.5vw, 1.1875rem); line-height: 1.45; text-wrap: pretty; }
+.sim-tally { grid-area: tally; align-self: end; display: grid; gap: 6px; }
+.sim-fig { font-family: var(--serif); font-weight: 420; font-size: clamp(2.75rem, 1.5rem + 3.2vw, 4.5rem); line-height: 0.95; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; font-variation-settings: "opsz" 60; }
+.sim-lab, .sim-note { font-family: var(--mono); font-size: 13px; line-height: 1.5; letter-spacing: 0.01em; color: var(--panel-ink-2); }
+.sim-lab { font-variant-numeric: tabular-nums; }
+.sim-note { grid-area: note; align-self: end; max-width: 17rem; text-align: right; text-wrap: balance; }
+/* on a narrow screen the words sit under the picture, not on it */
 @media (max-width: 699px) {
   .scene-media-sim { display: grid; aspect-ratio: auto !important; overflow: visible; }
   .scene-media-sim img, .scene-media-sim canvas.sim { grid-area: 1 / 1; position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; }
-  .sim-note { grid-area: 2 / 1; position: static; padding: 14px var(--gut) 0; }
+  .sim-hud { grid-area: 2 / 1; position: static; display: flex; flex-direction: column; gap: 18px; padding: 18px var(--gut) 0; }
+  .sim-hud[hidden] { display: none; }
+  .sim-step { max-width: none; min-height: 8.25rem; align-content: start; }
+  .sim-fig { font-size: 2.5rem; }
+  .sim-note { max-width: none; text-align: left; }
 }
 html[data-pin="on"] .scene-media-sim { height: 100%; aspect-ratio: auto !important; justify-self: stretch; }
 

@@ -5,6 +5,7 @@ import racetixShot from "../public/work/racetix.webp";
 import asteroidShot from "../public/work/asteroid-demo.webp";
 import Footer from "./Footer";
 import AsteroidSim from "./AsteroidSim";
+import RaceTixLive from "./RaceTixLive";
 import ScrollEffects from "./ScrollEffects";
 import TrivelaHero from "./trivela-hero/TrivelaHero";
 import TrivelaDots from "./trivela-dots/TrivelaDots";
@@ -91,7 +92,7 @@ function Marked({ text, words = false }: { text: string; words?: boolean }) {
 function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
   return (
     <section className="scene" id={s.id} aria-labelledby={`${s.id}-name`} data-dark
-      style={{ "--stage": s.stage, "--ar": String(s.ratio) } as React.CSSProperties}>
+      style={{ "--stage": s.stage, "--ar": String(s.ratio), ...(s.hold ? { "--hold": s.hold } : null) } as React.CSSProperties}>
       <div className="scene-track" data-scene>
         <div className="scene-stage">
           <div className="scene-head">
@@ -110,6 +111,12 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
             <div className="scene-media scene-media-sim" data-sim>
               <Image src={SHOTS.asteroid} alt={s.alt} sizes="100vw" />
               <AsteroidSim />
+            </div>
+          ) : s.id === "racetix" ? (
+            /* RaceTix: the site itself in a frame, live, handed to the reader when they ask for it */
+            <div className="scene-media scene-media-frame">
+              <Image src={SHOTS.racetix} alt={s.alt} sizes="100vw" />
+              <RaceTixLive />
             </div>
           ) : s.frames ? (
             <a className="scene-media" href={s.links[0].href} tabIndex={-1} data-live={s.id} data-frames={s.frames}>

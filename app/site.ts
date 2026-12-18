@@ -40,6 +40,8 @@ export type Scene = Project & {
   headline: string; intro: string;
   figs: Fig[]; specs: Spec[]; tile: Tile; note?: string;
   frames: number; ratio: number; stage: string; alt: string;
+  /** how much scroll the stage is held for, where it holds: the default is a screen and a half */
+  hold?: string;
 };
 
 /* TRIVELA'S COUNTS ARE COUNTED, not typed: from the same two files its
@@ -126,7 +128,7 @@ export const SCENES: Scene[] = [
       { label: "Open RaceTix", href: "https://cs4310.namson.dev" },
       { label: "Read the code", href: "https://github.com/SonNguyen2914/cs4310-ticketing" },
     ],
-    frames: 48, ratio: 2, stage: "#0c0d10",
+    frames: 0, ratio: 2, stage: "#0c0d10", hold: "95vh",   // no recording: the scene holds the site itself (app/RaceTixLive.tsx), so the scroll has nothing to play through
     alt: "The RaceTix seat map during a live sale, with tickets left by price",
   },
   {
@@ -163,7 +165,7 @@ export const SCENES: Scene[] = [
       { label: "Read the code", href: "https://github.com/SonNguyen2914/cuda-asteroid-simulation" },
     ],
     frames: 0, ratio: 1.6, stage: "#060610",   // no recording: the scene runs the simulation itself (app/AsteroidSim.tsx)
-    alt: "The simulation: thousands of copies of one asteroid spread along its orbit around the Sun and sweep past the Earth",
+    alt: "The simulation: thousands of copies of one asteroid stream past the Earth, and the ones inside a sphere drawn round it are lit",
   },
 ];
 
