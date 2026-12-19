@@ -17,10 +17,12 @@ import { useEffect, useRef } from "react";
    a frame from another site keeps its own key presses.)
 
    The site is fetched only when the scene is near. Without script, or
-   with data saving on, the still picture stays and the links under the
-   scene lead to the site. */
+   with data saving on, the still picture stays, the strip says it is a
+   picture, and the links lead to the site. */
 
 export const RACETIX_SITE = "https://cs4310.namson.dev";
+
+const STILL = "A picture of the site";
 
 export default function RaceTixLive() {
   const strip = useRef<HTMLDivElement | null>(null);
@@ -59,7 +61,8 @@ export default function RaceTixLive() {
     const onDown = (e: PointerEvent) => { if (on && e.target instanceof Node && !host.contains(e.target)) set(false); };
     const toggle = () => set(!on, true);
     const take = () => set(true, true);
-    const onLoad = () => { if (!frame.src) return; host.dataset.frame = on ? "on" : "ready"; cover.hidden = on; use.hidden = false; };
+    /* until the site itself has arrived the strip says what is under it: a picture */
+    const onLoad = () => { if (!frame.src) return; host.dataset.frame = on ? "on" : "ready"; cover.hidden = on; use.hidden = false; say.textContent = on ? "The live site, in use" : "The live site"; };
 
     frame.addEventListener("load", onLoad);
     use.addEventListener("click", toggle);
@@ -82,14 +85,14 @@ export default function RaceTixLive() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
-      on = false; frame.tabIndex = -1; frame.removeAttribute("src"); cover.hidden = true; use.hidden = true; delete host.dataset.frame;
+      on = false; frame.tabIndex = -1; frame.removeAttribute("src"); cover.hidden = true; use.hidden = true; say.textContent = STILL; delete host.dataset.frame;
     };
   }, []);
 
   return (
     <>
       <div ref={strip} className="frame-strip">
-        <p className="frame-where"><span className="frame-say">The live site</span><span className="frame-url">{RACETIX_SITE.replace("https://", "")}</span></p>
+        <p className="frame-where"><span className="frame-say">{STILL}</span><span className="frame-url">{RACETIX_SITE.replace("https://", "")}</span></p>
         <button type="button" className="frame-use" aria-pressed="false" hidden>Use it here</button>
         <a className="frame-out" href={RACETIX_SITE}>Open in a tab <span className="arr" aria-hidden>→</span></a>
       </div>
