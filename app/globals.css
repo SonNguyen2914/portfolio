@@ -385,6 +385,31 @@ html[data-pin="on"] .scene-stage { position: sticky; top: 65px; height: calc(100
 html[data-pin="on"] .scene-head, html[data-pin="on"] .scene-media { grid-area: 1 / 1; }
 html[data-pin="on"] .scene-head { z-index: 1; pointer-events: none; will-change: transform, opacity; }
 html[data-pin="on"] .scene-media { width: min(100%, calc((100svh - 65px) * var(--ar))); transform-origin: 50% 50%; will-change: transform, opacity; }
+/* AN UPRIGHT PHONE OR TABLET holds the stage too. The stage is as tall as
+   what it shows, and never shorter than the screen: a picture that fits
+   (the RaceTix frame, the simulation) fills the screen exactly, and one
+   that is taller (Trivela's first screen) holds by its top, then scrolls
+   on when the hold is over. The room to hold in is the track's own foot,
+   so it works for both. The name sits in the middle of the screen, not of
+   a stage that may run below it. */
+@media (max-width: 999px) {
+  html[data-pin="on"] .scene-track { height: auto; }
+  html[data-pin="on"] .scene-track::after { content: ""; display: block; height: var(--hold, 150vh); }   /* not padding: a stage holds only inside its track's content */
+  html[data-pin="on"] .scene-stage { height: auto; min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); place-items: start center; }
+  html[data-pin="on"] .scene-head { height: calc(100vh - 65px); height: calc(100svh - 65px); align-content: center; }
+  html[data-pin="on"] .scene-media { transform-origin: 50% 0; }
+  html[data-pin="on"] .scene-media-frame, html[data-pin="on"] .scene-media-sim { height: calc(100vh - 65px); height: calc(100svh - 65px); }
+}
+@media (max-width: 699px) {
+  /* the simulation takes what the words under it leave */
+  html[data-pin="on"] .scene-media-sim { grid-template-rows: minmax(0, 1fr) auto; }
+  html[data-pin="on"] .scene-media-sim img, html[data-pin="on"] .scene-media-sim canvas.sim { height: 100%; min-height: 0; aspect-ratio: auto; }
+  html[data-pin="on"] .sim-hud { padding-bottom: 20px; }
+}
+@media (max-width: 699px) and (max-height: 720px) {
+  html[data-pin="on"] .sim-note { display: none; }
+  html[data-pin="on"] .sim-hud { gap: 12px; }
+}
 
 /* ── 4 · the rest, three across ───────────────────────────────────── */
 .rest { padding-block: 96px; }

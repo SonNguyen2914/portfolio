@@ -1,13 +1,15 @@
 // SCROLL EFFECTS. One motion at a time, tied to the scroll position.
 //
-//   scene   a project's stage. On a desktop it holds under the top bar
-//           while the reader scrolls a screen and a half: the project's
-//           name sits over a dimmed picture, gives way, and the picture
-//           plays: a recording of the real project, one frame per step
-//           of scroll (public/work/live/<id>/{l,s}/NN.webp), drawn over
-//           the still picture. Where the stage does not hold (a phone, a
-//           short window) the recording plays as the picture crosses the
-//           screen. Trivela's scene carries no recording but that page's
+//   scene   a project's stage. It holds under the top bar while the
+//           reader scrolls a screen and a half: the project's name sits
+//           over a dimmed picture, gives way, and the picture plays: a
+//           recording of the real project, one frame per step of scroll
+//           (public/work/live/<id>/{l,s}/NN.webp), drawn over the still
+//           picture. On an upright phone the stage holds too; a picture
+//           taller than the screen (Trivela's first screen) holds by its
+//           top and scrolls on once the hold is over. Where the stage
+//           does not hold (a phone on its side, a short window) the
+//           recording plays as the picture crosses the screen. Trivela's scene carries no recording but that page's
 //           own first screen, live; there the scroll presses its switch:
 //           All, then the Premier League, then La Liga.
 //   reveal  words arrive as they enter: 30px up and into view, by their
@@ -73,8 +75,9 @@ function register(sc: Scene) {
 
 const BAR = 65;                                       // the sticky top bar
 const RM = "(prefers-reduced-motion: reduce)";
-/* a stage holds only on a screen that can hold it */
-const PIN = "(min-width: 1000px) and (min-height: 620px)";
+/* a stage holds only on a screen that can hold it: a desktop window, or
+   a phone or tablet held upright. A phone on its side is too short. */
+const PIN = "(min-width: 1000px) and (min-height: 620px), (max-width: 999px) and (min-height: 600px) and (orientation: portrait)";
 const all = (q: string, root: ParentNode = document) => [...root.querySelectorAll<HTMLElement>(q)];
 
 // ── tone ────────────────────────────────────────────────────────────
