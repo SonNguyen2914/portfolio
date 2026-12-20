@@ -82,18 +82,36 @@ const all = (q: string, root: ParentNode = document) => [...root.querySelectorAl
 
 // ── tone ────────────────────────────────────────────────────────────
 /* Sections marked `data-dark` turn the top bar dark while they are under
-   it. Not motion: it runs for every reader. */
+   it. Not motion: it runs for every reader. The page's own ground colour
+   (and its theme colour) follows too: a phone's browser paints the strips
+   round the page, behind the clock and behind its own address bar, in
+   that colour, and a pale strip over a dark project reads as a fault.
+   <body> keeps painting the paper under everything else. */
 function tone(): () => void {
   const bar = document.querySelector<HTMLElement>("[data-top]");
   const darks = all("[data-dark]");
   if (!bar || !darks.length) return () => {};
+  const root = document.documentElement;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const paper = meta?.content;
   const off = register({
     last: NaN,
     measure: () => {},
-    read: () => (darks.some((d) => { const r = d.getBoundingClientRect(); return r.top < BAR + 1 && r.bottom > BAR + 1; }) ? 1 : 0),
-    draw: (on) => { if (on) bar.dataset.tone = "dark"; else delete bar.dataset.tone; },
+    read: () => darks.findIndex((d) => { const r = d.getBoundingClientRect(); return r.top < BAR + 1 && r.bottom > BAR + 1; }) + 1,
+    draw: (k) => {
+      if (k) {
+        bar.dataset.tone = "dark";
+        const ground = getComputedStyle(darks[k - 1]).backgroundColor;
+        root.style.backgroundColor = ground;
+        if (meta) meta.content = ground;
+      } else {
+        delete bar.dataset.tone;
+        root.style.backgroundColor = "";
+        if (meta && paper) meta.content = paper;
+      }
+    },
   });
-  return () => { off(); delete bar.dataset.tone; };
+  return () => { off(); delete bar.dataset.tone; root.style.backgroundColor = ""; if (meta && paper) meta.content = paper; };
 }
 
 // ── reveal ──────────────────────────────────────────────────────────
