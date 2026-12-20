@@ -1,1 +1,1 @@
-The asteroid orbit simulation: a picture of its 3D demo beside the figures 125 times faster than the CPU and 0.36 seconds for one million orbits
+The asteroid simulation page's first screen: the heading "Asteroid orbit simulation on a GPU", the figures 125 times faster than the CPU and 0.36 seconds for one million orbits, and a plot of where the simulated copies passed

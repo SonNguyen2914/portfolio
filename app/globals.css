@@ -111,7 +111,11 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 }
 
 /* ── top bar ──────────────────────────────────────────────────────── */
-.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+/* THE BAR IS SOLID. iPhone Safari colours the strip behind the clock from a
+   solid bar stuck to the top of the page, and follows it as it changes; a
+   see-through bar it ignores, and then the strip keeps the colour the page
+   had when it loaded. */
+.top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
 /* one line, 64px tall; if a reader's own text settings make the links too
    wide for a narrow phone, they drop to a second line instead of running off */
 .top-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; min-height: 64px; }
@@ -120,8 +124,9 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; color: var(--ink-2); border-radius: 6px; transition: color 120ms ease; }
 @media (hover: hover) and (pointer: fine) { .top nav a:hover { color: var(--ink); } }
 /* over a dark section the bar is dark too (script sets data-tone) */
-.top, .top .name { transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease; }
-.top[data-tone="dark"] { background: rgba(8, 9, 12, 0.78); border-bottom-color: var(--foot-line); }
+/* the bar changes colour at once, not by a fade: Safari takes the strip's colour from it at the moment it changes, and kept a grey from half way through the fade */
+.top .name { transition: color 220ms ease; }
+.top[data-tone="dark"] { background: #08090c; border-bottom-color: var(--foot-line); }
 .top[data-tone="dark"] .name { color: var(--foot-ink); }
 .top[data-tone="dark"] nav a { color: var(--foot-ink-2); }
 .top[data-tone="dark"] :focus-visible { outline-color: var(--foot-accent); }
