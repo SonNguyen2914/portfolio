@@ -86,7 +86,8 @@ const all = (q: string, root: ParentNode = document) => [...root.querySelectorAl
    (and its theme colour) follows too: a phone's browser paints the strips
    round the page, behind the clock and behind its own address bar, in
    that colour, and a pale strip over a dark project reads as a fault.
-   <body> keeps painting the paper under everything else. */
+   Safari takes the colour from <body>, so <body> changes too; the pale
+   sections sit on <main>'s own paper (globals.css) and never show it. */
 function tone(): () => void {
   const bar = document.querySelector<HTMLElement>("[data-top]");
   const darks = all("[data-dark]");
@@ -102,16 +103,16 @@ function tone(): () => void {
       if (k) {
         bar.dataset.tone = "dark";
         const ground = getComputedStyle(darks[k - 1]).backgroundColor;
-        root.style.backgroundColor = ground;
+        root.style.backgroundColor = document.body.style.backgroundColor = ground;
         if (meta) meta.content = ground;
       } else {
         delete bar.dataset.tone;
-        root.style.backgroundColor = "";
+        root.style.backgroundColor = document.body.style.backgroundColor = "";
         if (meta && paper) meta.content = paper;
       }
     },
   });
-  return () => { off(); delete bar.dataset.tone; root.style.backgroundColor = ""; if (meta && paper) meta.content = paper; };
+  return () => { off(); delete bar.dataset.tone; root.style.backgroundColor = document.body.style.backgroundColor = ""; if (meta && paper) meta.content = paper; };
 }
 
 // ── reveal ──────────────────────────────────────────────────────────
