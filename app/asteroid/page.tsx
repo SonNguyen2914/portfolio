@@ -160,7 +160,7 @@ export default function Asteroid() {
         </section>
 
         {/* 5 · the thing itself */}
-        <section className="flag p-demo" id="demo" data-dark>
+        <section className="flag p-demo" id="demo">
           <div className="wrap">
             <div className="p-demo-head" data-reveal="children">
               <h2>Launch one yourself</h2>

@@ -6,7 +6,7 @@ import { GITHUB, TRIVELA_URL } from "./site";
    markup works from / and from /asteroid. */
 export default function Footer() {
   return (
-    <footer className="foot" data-dark>
+    <footer className="foot">
       <div className="wrap">
         <div className="foot-in">
           <div className="foot-copy" data-reveal="children">

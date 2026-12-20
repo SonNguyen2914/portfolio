@@ -1,31 +1,49 @@
 @import "tailwindcss";
 
-/* COLOUR WAY 09 — ivory, ink and brass (the light one of the ten shown to
-   Son on 2026-11-29). 60 paper · 30 ink panel · 10 brass. Greys are ink
-   mixed toward paper until they pass a contrast floor; the numbers are in
-   the comments beside each one. */
+/* COLOUR WAY: Wada vol. 1 combination 25, arrangement 1 of 2 (Son's pick,
+   2026-12-20): page a pale tint of Nile Blue, band Nile Blue, accent
+   Etruscan Red. 60 page · 30 band · 10 accent. The values come from the
+   picker's own maths (skills/haishoku-color-palettes-picker, haishoku.py
+   pick ... --foot auto): greys are the ink mixed toward its surface until
+   they pass a contrast floor, and the accent is deepened until it reads
+   (the book's #c55347 is 4.0 : 1 on the page; #ab4a41 is 5.1). The
+   colour way before this one was 09, ivory, ink and brass. */
 :root {
-  --paper: #f4f1ea;
-  --paper-2: #ece8de;
-  --ink: #1a1d24;        /* 14.9 : 1 on paper */
-  --ink-2: #474b54;      /*  7.7 : 1 on paper — running text */
-  --ink-3: #5f636b;      /*  5.3 : 1 on paper — meta only */
-  --line: rgba(26, 29, 36, 0.14);
-  --line-2: rgba(26, 29, 36, 0.3);
-  --accent: #7d5f26;     /*  5.2 : 1 on paper */
-  --accent-hover: #6f5420;
-  --on-accent: #fbf8f1;
-  --shot-edge: rgba(26, 29, 36, 0.5);
-  --shot-shadow: rgba(26, 29, 36, 0.45);
+  --paper: #f3f6f1;
+  --paper-2: #e8ebe6;
+  --ink: #15171c;
+  --ink-2: #46484b;      /*  7.6 : 1 on paper — running text */
+  --ink-3: #5d5f61;      /*  5.3 : 1 on paper — meta only */
+  --line: rgba(21, 23, 28, 0.14);
+  --line-2: rgba(21, 23, 28, 0.3);
+  --accent: #ab4a41;     /*  5.1 : 1 on paper, 4.6 on paper-2 */
+  --accent-hover: #964139;
+  --on-accent: #fbf8f1;  /*  5.2 : 1 on the accent */
+  --shot-edge: rgba(21, 23, 28, 0.5);
+  --shot-shadow: rgba(21, 23, 28, 0.45);
 
-  --panel: #14161b;
-  --panel-ink: #f4f1ea;
-  --panel-ink-2: #b9b6ae; /*  8.9 : 1 on panel */
-  --panel-line: rgba(244, 241, 234, 0.16);
-  --panel-accent: #d9bf85;
-  --panel-accent-hover: #e4cd97;
-  --panel-on-accent: #14161b;
-  --panel-line-2: rgba(244, 241, 234, 0.4);
+  /* the band: the foot of every page, and the demo band on /asteroid */
+  --panel: #bce4e5;
+  --panel-ink: #15171c;
+  --panel-ink-2: #313a3e; /*  8.5 : 1 on the band */
+  --panel-line: rgba(21, 23, 28, 0.16);
+  --panel-line-2: rgba(21, 23, 28, 0.4);
+  --panel-accent: #9c453d;
+  --panel-accent-hover: #893d36;
+  --panel-on-accent: #fbf8f1;
+
+  /* a dark ground: the project scenes (each on its own project's colour)
+     and the top bar while one is under it. The band is pale in this
+     colour way, so these have their own inks and their own accent. */
+  --foot: #261617;
+  --foot-ink: #f4f1ea;
+  --foot-ink-2: #bcb6b1;
+  --foot-ink-3: #9f9692;
+  --foot-line: rgba(244, 241, 234, 0.16);
+  --foot-line-2: rgba(244, 241, 234, 0.4);
+  --foot-accent: #cf7368;
+  --foot-accent-hover: #d5847a;
+  --foot-on-accent: #14161b;
 
   --serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
   --sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -103,11 +121,11 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 @media (hover: hover) and (pointer: fine) { .top nav a:hover { color: var(--ink); } }
 /* over a dark section the bar is dark too (script sets data-tone) */
 .top, .top .name { transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease; }
-.top[data-tone="dark"] { background: rgba(8, 9, 12, 0.78); border-bottom-color: var(--panel-line); }
-.top[data-tone="dark"] .name { color: var(--panel-ink); }
-.top[data-tone="dark"] nav a { color: var(--panel-ink-2); }
-.top[data-tone="dark"] :focus-visible { outline-color: var(--panel-accent); }
-@media (hover: hover) and (pointer: fine) { .top[data-tone="dark"] nav a:hover { color: var(--panel-ink); } }
+.top[data-tone="dark"] { background: rgba(8, 9, 12, 0.78); border-bottom-color: var(--foot-line); }
+.top[data-tone="dark"] .name { color: var(--foot-ink); }
+.top[data-tone="dark"] nav a { color: var(--foot-ink-2); }
+.top[data-tone="dark"] :focus-visible { outline-color: var(--foot-accent); }
+@media (hover: hover) and (pointer: fine) { .top[data-tone="dark"] nav a:hover { color: var(--foot-ink); } }
 
 /* ── 1 · hero ─────────────────────────────────────────────────────── */
 .hero { min-height: calc(100vh - 65px); min-height: calc(100svh - 65px); display: flex; align-items: center; padding-block: 48px; }
@@ -167,7 +185,10 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
    box, border or shadow: it is the screen. The name sits above it; where
    the stage holds (below), the name sits over it instead. The words
    follow on the same ground, centred, one thing per row. */
-.scene { background: var(--stage); color: var(--panel-ink-2); }
+.scene { background: var(--stage); color: var(--panel-ink-2);
+  /* inside a scene "panel" means the scene's own dark ground, whatever the page's band is */
+  --panel-ink: var(--foot-ink); --panel-ink-2: var(--foot-ink-2); --panel-line: var(--foot-line); --panel-line-2: var(--foot-line-2);
+  --panel-accent: var(--foot-accent); --panel-accent-hover: var(--foot-accent-hover); --panel-on-accent: var(--foot-on-accent); }
 .scene + .scene, #work > .scene { border-top: 1px solid var(--panel-line); }
 .scene :focus-visible { outline-color: var(--panel-accent); }
 .scene-stage { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: clamp(40px, 7vh, 72px); padding-top: clamp(72px, 12vh, 128px); overflow: clip; }

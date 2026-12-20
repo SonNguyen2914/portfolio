@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 // the page has one colour way; say so, or some phones darken it themselves
-export const viewport: Viewport = { themeColor: "#f4f1ea", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#f3f6f1", colorScheme: "light" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
