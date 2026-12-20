@@ -77,7 +77,7 @@ const BAR = 65;                                       // the sticky top bar
 const RM = "(prefers-reduced-motion: reduce)";
 /* a stage holds only on a screen that can hold it: a desktop window, or
    a phone or tablet held upright. A phone on its side is too short. */
-const PIN = "(min-width: 1000px) and (min-height: 620px), (max-width: 999px) and (min-height: 600px) and (orientation: portrait)";
+const PIN = "(min-width: 1000px) and (min-height: 620px), (max-width: 999px) and (min-height: 420px) and (orientation: portrait)";
 const all = (q: string, root: ParentNode = document) => [...root.querySelectorAll<HTMLElement>(q)];
 
 // ── tone ────────────────────────────────────────────────────────────
@@ -563,6 +563,21 @@ function setup(): () => void {
   hold(pinned);                                       // first: it changes the page's height
   const offs = [...tracks.map((t) => scene(t, pinned)), ...all("[data-info]").map(info), reveal(), playOnArrival()];
   return () => { offs.forEach((f) => f()); hold(false); };
+}
+
+/** What this browser gave the effects to work with, in one line: shown on
+ *  the page when its address ends in ?check, so a reader whose phone does
+ *  not hold the stages can say why (the window's size, whether the hold
+ *  is on, whether the phone asks for reduced motion). */
+export function effectsReport(): string {
+  const root = document.documentElement;
+  return [
+    `window ${window.innerWidth}x${window.innerHeight}`,
+    `hold ${root.dataset.pin === "on" ? "on" : "off"}`,
+    `can hold ${window.matchMedia(PIN).matches ? "yes" : "no"}`,
+    `reduced motion ${window.matchMedia(RM).matches ? "on" : "off"}`,
+    `upright ${window.matchMedia("(orientation: portrait)").matches ? "yes" : "no"}`,
+  ].join(" · ");
 }
 
 /** Start every effect on this page; returns the function that stops them
