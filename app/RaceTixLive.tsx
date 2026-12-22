@@ -33,6 +33,7 @@ const STILL = "A picture of the site";
    here. If the site's layout moves, these numbers move with it. */
 type View = { w: number; h: number; box: [number, number, number, number] };   // the site's window, and its map panel in it (x, y, width, height)
 const WIDE: View = { w: 1280, h: 1100, box: [20, 320, 884, 616] };
+const BAND = [10, 548];                                                       // on a phone, the part of the wide panel that is shown: from this far down it, this tall (the bowl, without the legend under it)
 const NARROW: View = { w: 430, h: 932, box: [16, 437, 398, 340] };            // the site's phone layout, where the map is its own width
 
 export default function RaceTixLive() {
@@ -46,18 +47,36 @@ export default function RaceTixLive() {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
 
-    let on = false, top0 = 0, wait = 0;
+    let on = false, top0 = 0, wait = 0, swap = 0;
     const fit = () => {
       /* room is kept under the map for the button that hands it over, so the button never sits on a seat */
-      const cw = host.clientWidth, ch = host.clientHeight - bar.offsetHeight - 76;
+      const top = bar.offsetHeight, cw = host.clientWidth, ch = host.clientHeight - top - 76;
       if (cw < 1 || ch < 1) return;
-      const v = cw < 700 ? NARROW : WIDE, [bx, by, bw, bh] = v.box;
-      const k = Math.min(cw / bw, ch / bh);
-      const x = (cw - bw * k) / 2 - bx * k, y = bar.offsetHeight + 8 + (ch - bh * k) / 2 - by * k;
+      let v = WIDE, cut = WIDE.box, k: number, x: number, y: number, round = 14;
+      if (cw >= 700) {                                // a wide screen: the whole map panel, as large as fits
+        k = Math.min(cw / cut[2], ch / cut[3]);
+        x = (cw - cut[2] * k) / 2; y = top + 8 + (ch - cut[3] * k) / 2;
+      } else if (on) {                                // a phone, in use: the site's own phone layout, its whole map
+        v = NARROW; cut = NARROW.box;
+        k = Math.min(cw / cut[2], ch / cut[3]);
+        x = (cw - cut[2] * k) / 2; y = top + 8 + (ch - cut[3] * k) / 2;
+      } else {
+        /* A PHONE, LOOKING. The whole map is as wide as the screen and under
+           half as tall, its section numbers too small to read. So it is
+           shown closer, from the site's wide layout: a band the height of
+           the space, the stage in the middle and the sections round it,
+           running off both sides. The legend and the zoom buttons are
+           outside the band. Never smaller than the site draws it. */
+        cut = [WIDE.box[0], WIDE.box[1] + BAND[0], WIDE.box[2], BAND[1]]; round = 0;
+        k = Math.max(ch / cut[3], 1);
+        x = (cw - cut[2] * k) / 2; y = top;
+        cut[3] = Math.min(cut[3], ch / k);            // a short screen shows the band from its top, as far as the space goes
+      }
+      const [bx, by, bw, bh] = cut;
       frame.style.width = `${v.w}px`;
       frame.style.height = `${v.h}px`;
-      frame.style.clipPath = `inset(${by}px ${v.w - bx - bw}px ${v.h - by - bh}px ${bx}px round 14px)`;
-      frame.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
+      frame.style.clipPath = `inset(${by}px ${v.w - bx - bw}px ${v.h - by - bh}px ${bx}px round ${round}px)`;
+      frame.style.transform = `translate3d(${(x - bx * k).toFixed(1)}px, ${(y - by * k).toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
     };
     fit();
     const sized = new ResizeObserver(fit);
@@ -72,6 +91,9 @@ export default function RaceTixLive() {
       use.setAttribute("aria-pressed", String(on));
       say.textContent = on ? "The live site, in use" : "The live site";
       top0 = host.getBoundingClientRect().top;
+      /* a phone's frame changes the site's layout as it is handed over or back: it goes dark over the change */
+      if (host.clientWidth < 700) { host.classList.add("swapping"); window.clearTimeout(swap); swap = window.setTimeout(() => { fit(); host.classList.remove("swapping"); }, 200); }
+      else fit();
       if (focus) (on ? frame : use).focus({ preventScroll: true });
     };
     // handed back when it has been scrolled away, or the scene has dimmed it again behind its name
@@ -105,6 +127,7 @@ export default function RaceTixLive() {
     return () => {
       io.disconnect();
       sized.disconnect();
+      window.clearTimeout(swap); host.classList.remove("swapping");
       frame.style.width = frame.style.height = frame.style.clipPath = frame.style.transform = "";
       if (wait) cancelAnimationFrame(wait);
       frame.removeEventListener("load", onLoad);
