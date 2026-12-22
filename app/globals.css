@@ -481,8 +481,6 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
   html[data-pin="on"] .sim-fig { font-size: 2rem; }
   html[data-pin="on"] .sim-lab { font-size: 12px; }
 }
-/* the ?check line (app/ScrollEffects.tsx) */
-.fx-check { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 50; margin: 0; padding: 8px 12px; border-radius: 8px; background: #111; color: #fff; font: 12px/1.5 var(--mono); text-align: center; pointer-events: none; }
 
 /* ── 4 · the rest, three across ───────────────────────────────────── */
 .rest { padding-block: 96px; }
