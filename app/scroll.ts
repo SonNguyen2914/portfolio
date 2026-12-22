@@ -600,7 +600,8 @@ function setup(): () => void {
   const tracks = all("[data-scene]");
   const pinned = tracks.length > 0 && window.matchMedia(PIN).matches;
   hold(pinned);                                       // first: it changes the page's height
-  const offs = [...tracks.map((t) => scene(t, pinned)), ...all("[data-info]").map(info), reveal(), playOnArrival()];
+  /* a track marked data-flow never holds the screen (the RaceTix scene: the site itself, with nothing for the scroll to play through) */
+  const offs = [...tracks.map((t) => scene(t, pinned && !t.hasAttribute("data-flow"))), ...all("[data-info]").map(info), reveal(), playOnArrival()];
   return () => { offs.forEach((f) => f()); hold(false); };
 }
 

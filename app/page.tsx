@@ -94,7 +94,7 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
   return (
     <section className="scene" id={s.id} aria-labelledby={`${s.id}-name`} data-dark
       style={{ "--stage": s.stage, "--ar": String(s.ratio), ...(s.hold ? { "--hold": s.hold } : null) } as React.CSSProperties}>
-      <div className="scene-track" data-scene>
+      <div className="scene-track" data-scene {...(s.id === "racetix" ? { "data-flow": "" } : null)}>
         <div className="scene-stage">
           <div className="scene-head">
             <p className="scene-kind">{s.kind}</p>
