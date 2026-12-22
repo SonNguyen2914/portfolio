@@ -357,6 +357,12 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
   /* as wide as the page allows, or as the screen's height allows once the top bar (65), the card's own bar (49) and air (56) are taken off */
   .frame-unit { width: min(100cqw - 2 * var(--gut), 1180px, (100svh - 170px - 2 * var(--pad)) * var(--mw) / var(--mh) + 2 * var(--pad)); }
 }
+/* A PHONE ON ITS SIDE: a screen 300 to 400 px tall. Keeping 170 px of that back (the bar, the card's strip and
+   air) left a seat map under 200 px tall. There the map alone has to fit the screen under the bar: the strip above
+   it scrolls away. */
+@media (max-height: 520px) and (orientation: landscape) {
+  @supports (height: 1cqw) { .frame-unit { width: min(100cqw - 2 * var(--gut), 1180px, (100svh - 81px - 2 * var(--pad)) * var(--mw) / var(--mh) + 2 * var(--pad)); } }
+}
 .frame-card { border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 16px; overflow: hidden; background: #121318; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7); transition: border-color 200ms ease, box-shadow 200ms ease; }
 .frame-strip { min-width: 0; display: flex; align-items: center; gap: 8px 20px; min-height: 48px; padding: 0 18px; background: #121318; border-bottom: 1px solid rgba(255, 255, 255, 0.09); color: var(--panel-ink-2); font-size: 0.875rem; }
 .frame-where { display: flex; align-items: baseline; gap: 12px; min-width: 0; margin-right: auto; white-space: nowrap; overflow: hidden; }
