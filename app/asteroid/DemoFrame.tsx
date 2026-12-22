@@ -9,7 +9,9 @@ import { useEffect, useRef } from "react";
    either cut its foot off or left a band of nothing under it, and gave
    it a scroll bar of its own inside the page's. So the frame takes its
    height from the demo, and follows it. Without script the frame keeps
-   the height the style sheet gives it. */
+   the height the style sheet gives it. ?framed=1 tells the demo it sits
+   in a longer page, so its wheel scrolls that page until the view is
+   taken (the demo never looks outside its own window to find out). */
 export default function DemoFrame() {
   const frame = useRef<HTMLIFrameElement>(null);
 
@@ -34,5 +36,5 @@ export default function DemoFrame() {
     return () => { f.removeEventListener("load", hook); seen?.disconnect(); f.style.height = ""; };
   }, []);
 
-  return <iframe ref={frame} src="/asteroid/demo.html" title="Interactive 3D asteroid orbit demo" loading="lazy" />;
+  return <iframe ref={frame} src="/asteroid/demo.html?framed=1" title="Interactive 3D asteroid orbit demo" loading="lazy" />;
 }

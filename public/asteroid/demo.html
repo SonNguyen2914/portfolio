@@ -1171,8 +1171,9 @@ window.addEventListener('blur', function () { pointers.clear(); endInteraction()
 canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 /* PORTFOLIO COPY ONLY (namson.dev frames this page in a longer one): inside a frame the wheel zooms only once the
    reader has taken the view (clicked or tabbed into it); until then, and again after the pointer leaves it, the wheel
-   scrolls the page it sits in. Opened on its own, the wheel always zooms, as in the project's file. */
-var framed = window.top !== window.self;
+   scrolls the page it sits in. Opened on its own, the wheel always zooms, as in the project's file. The page that
+   frames it says so in the address (?framed=1): the demo itself never looks outside its own window. */
+var framed = params.get('framed') === '1';
 canvas.addEventListener('pointerleave', function () { if (framed && inter.mode === null && document.activeElement === canvas) canvas.blur(); });
 canvas.addEventListener('wheel', function (e) {
   if (framed && document.activeElement !== canvas) return;
