@@ -114,7 +114,7 @@ export const SCENES: Scene[] = [
       { title: "Nine builds", lines: ["Five broken, four fixed", "Each bug fails on demand; each fix passes the same test"] },
     ],
     tile: {
-      title: "Four bugs, each broken on purpose.",
+      title: "Four bugs, each planted on purpose.",   // the project's own words: four bugs, each with a broken build that fails on demand
       cols: 2,
       items: [
         { name: "Oversell", text: ["**Broken:** two buyers pass the same check and both get the seat.", "**Fixed:** a mutex, or a single compare-and-swap."] },

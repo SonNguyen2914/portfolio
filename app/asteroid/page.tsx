@@ -95,7 +95,8 @@ export default function Asteroid() {
         <section className="p-sec">
           <div className="wrap p-two">
             <div className="p-copy" data-reveal="children">
-              <h2>One orbit, simulated a million times</h2>
+              {/* the figures in this section are the 500,000-orbit run's; the million is the timed run, in the next section */}
+              <h2>One asteroid, simulated 500,000 times</h2>
               <p className="body">
                 A measured asteroid position always carries some error. So the simulation starts
                 many copies of the same asteroid, each nudged slightly in position and speed,
