@@ -114,7 +114,9 @@
 .heroAside { display: block; margin-top: 0.9em; font: 400 11px/1.4 var(--f-mono); text-transform: uppercase; letter-spacing: 0.16em; }
 .heroAside a { color: var(--ink-low); text-decoration: none; transition: color 0.15s; }
 /* a line of small type, a finger's width to press: the link's own box stays the type's, the room to hit it is 44 px tall */
-.heroAside a { position: relative; }
+/* and it takes the press at all: the words over the field let the pointer through to the field (.hero), and until
+   12-22 this link with them, so it could be reached by keyboard only */
+.heroAside a { position: relative; pointer-events: auto; }
 .heroAside a::after { content: ""; position: absolute; inset: -15px -8px; }
 .heroAside a:hover, .heroAside a:focus-visible { color: var(--accent); }
 .heroLine { margin: clamp(14px, 2.4vh, 26px) 0 0; max-width: 34rem; font-size: clamp(16px, 1.45vw, 22px); line-height: 1.45; color: var(--ink-hi); }
