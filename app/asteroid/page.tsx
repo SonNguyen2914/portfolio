@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/asteroid" },
   // the share picture is app/asteroid/opengraph-image.png
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/asteroid", type: "article", siteName: "Son Nguyen" },
+  // without this the page would carry the home page's title and words on X (the layout sets them there)
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 function Arrow() {
