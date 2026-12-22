@@ -116,7 +116,14 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
     const fetchIt = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       fetchIt.disconnect();
-      frame.src = RACETIX_SITE + "/";
+      /* IS THE SITE THERE AT ALL? A frame cannot say that its page failed: it "loads" the browser's own error
+         page, and the card would show a grey sheet with a sad face under the words "The live site". So the site
+         is asked first (an answer of any kind will do; from another site its content cannot be read, and need
+         not be). No answer, and the picture stays, with the bar saying it is a picture. */
+      fetch(RACETIX_SITE + "/", { mode: "no-cors", cache: "no-store" }).then(
+        () => { if (host.isConnected) frame.src = RACETIX_SITE + "/"; },
+        () => { delete host.dataset.live; },
+      );
     }, { rootMargin: "150% 0px 150% 0px" });
     fetchIt.observe(host);
     const seen = new IntersectionObserver((es) => {

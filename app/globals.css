@@ -368,6 +368,10 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .frame-port { position: relative; aspect-ratio: var(--mw) / var(--mh); overflow: hidden; border-radius: 12px; }
 /* the picture that stands in for the site where the site cannot come */
 .scene-media-frame .frame-port img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; transition: opacity 320ms ease; }
+/* while the picture is what shows (no script, data saving, the site not answering) the opening has the picture's
+   shape, not the site's: all of it on a wide screen, its seat map (the left 72% of it) on a phone */
+.scene-media-frame:not([data-live]) .frame-port { aspect-ratio: 1600 / 795; }
+@media (max-width: 699px) { .scene-media-frame:not([data-live]) .frame-port { aspect-ratio: 1155 / 795; } }
 /* gone, not just unseen: a lazy picture that is not laid out is never fetched (56 KB a reader with script never sees) */
 .scene-media-frame[data-live] .frame-port img { display: none; }
 .frame { position: absolute; top: 0; left: 0; z-index: 1; transform-origin: 0 0; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity 320ms ease; color-scheme: dark; }
