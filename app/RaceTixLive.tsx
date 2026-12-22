@@ -118,8 +118,10 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
     let arrive = 0, arrived = false, inView = false;
     const count = () => {
       window.clearTimeout(arrive);
+      delete host.dataset.opening;
       if (!arrived || !inView || loaded) return;
-      arrive = window.setTimeout(() => { loaded = true; host.dataset.frame = on ? "on" : "ready"; say.textContent = LIVE; if (touch) rest(); }, SPLASH);
+      host.dataset.opening = "";                    // a thin line runs across the top of the window for as long as the wait (app/globals.css)
+      arrive = window.setTimeout(() => { loaded = true; delete host.dataset.opening; host.dataset.frame = on ? "on" : "ready"; say.textContent = LIVE; if (touch) rest(); }, SPLASH);
     };
     const onLoad = () => { if (!frame.src) return; arrived = true; count(); };
     const inSight = new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; count(); });
@@ -163,7 +165,7 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("pointermove", onAway);
-      window.clearTimeout(arrive); inSight.disconnect();
+      window.clearTimeout(arrive); inSight.disconnect(); delete host.dataset.opening;
       on = false; frame.removeAttribute("src"); cover.hidden = false; say.textContent = STILL; delete host.dataset.frame; delete host.dataset.live;
     };
   }, []);

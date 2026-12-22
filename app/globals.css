@@ -381,6 +381,11 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 /* gone, not just unseen: a lazy picture that is not laid out is never fetched (56 KB a reader with script never sees) */
 .scene-media-frame[data-live] .frame-port img { display: none; }
 .frame { position: absolute; top: 0; left: 0; z-index: 1; transform-origin: 0 0; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity 320ms ease; color-scheme: dark; }
+/* while the site opens (the 1.8 s the card waits, app/RaceTixLive.tsx SPLASH) a thin line runs across the top of
+   the dark window, so it reads as opening and not as empty. Its length is that wait's, kept in step by hand. */
+.frame-port::after { content: ""; position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: 2px; background: rgba(244, 241, 234, 0.5); transform: scaleX(0); transform-origin: 0 50%; opacity: 0; pointer-events: none; transition: opacity 240ms ease, transform 0s 240ms; }
+.scene-media-frame[data-opening] .frame-port::after { opacity: 1; transform: scaleX(1); transition: opacity 120ms ease, transform 1800ms linear; }
+@media (prefers-reduced-motion: reduce) { .frame-port::after { display: none; } }
 .scene-media-frame[data-frame] .frame { opacity: 1; }
 .scene-media-frame[data-frame="on"] .frame { pointer-events: auto; }
 /* over the site until the reader takes it (RaceTixLive.tsx says when): a wheel or a finger on it moves the page, not the map */
