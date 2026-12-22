@@ -108,8 +108,12 @@ export default function TrivelaDots() {
       const play = el.classList.contains("play");
       if (play && !playing) {
         /* the canvas still holds the finished name, and the class that has just arrived makes it visible at once: empty it now, before the next paint, or the whole name shows for one frame ahead of its own entrance */
-        playing = true; began = performance.now(); t = 0; name(false); draw(0);
-        if (!frame) frame = requestAnimationFrame(tick);
+        /* a reader coming back UP into the scene meets the name as it fades in from nothing (scroll.ts has the
+           head at no opacity until they are nearly at its top): it stands finished for them. The entrance is for
+           arriving from above; replayed here it would still be scrambling as the name came into sight. */
+        const head = el.closest<HTMLElement>(".scene-head"), back = !!head && head.style.opacity !== "" && Number(head.style.opacity) < 0.5;
+        playing = true; began = performance.now(); t = back ? LENGTH : 0; name(back); draw(t);
+        if (!back && !frame) frame = requestAnimationFrame(tick);
       }
       else if (!play && playing) { playing = false; if (frame) { cancelAnimationFrame(frame); frame = 0; } name(false); draw(LENGTH); }
     };
