@@ -686,6 +686,24 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 .tip span { color: color-mix(in srgb, var(--paper) 82%, var(--ink)); }
 .tip span em { color: var(--paper); }
 
+/* the project page's first screen: the simulation itself, looping (app/asteroid/SimLoop.tsx). A dark window the
+   shape of a phone's stage, so the simulation draws it as it draws the home page's scene on a narrow screen. */
+.p-sim { position: relative; aspect-ratio: 5 / 4; border-radius: var(--r); overflow: hidden; background: #05060b; border: 1px solid var(--shot-edge); box-shadow: 0 24px 48px -28px var(--shot-shadow); color: #f4f1ea; }
+.p-sim img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.p-sim canvas.sim { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 320ms ease; }
+.p-sim canvas.sim.on { opacity: 1; }
+.p-sim .sim-hud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 0; padding: 16px 18px 18px; color: inherit; background: linear-gradient(to top, rgba(5, 6, 11, 0.86), rgba(5, 6, 11, 0.5) 22%, rgba(5, 6, 11, 0) 44%); }
+.p-sim .sim-tally { align-self: start; }
+.p-sim .sim-hud[hidden] { display: none; }
+.p-sim .sim-step { min-height: 0; max-width: none; }
+.p-sim .sim-say, .p-sim .sim-note { display: none; }
+.p-sim .sim-day, .p-sim .sim-lab { color: rgba(244, 241, 234, 0.72); font-size: 12px; }
+.p-sim .sim-fig { font-size: 2rem; }
+.p-sim .sim-lab { max-width: 16rem; }
+/* two of the project's plots, one over the other */
+.p-figs { display: grid; gap: 16px; }
+.p-figs .shot:first-child { max-width: 26rem; }
+
 .p-demo { display: block; min-height: 0; padding-block: 112px; }
 .p-demo-head { display: grid; gap: 16px; margin-bottom: 40px; }
 .p-demo .body { color: var(--panel-ink-2); }

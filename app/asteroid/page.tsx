@@ -8,6 +8,9 @@ import { GITHUB } from "../site";
 import { METHODS, RUNS } from "./data";
 import SpeedupChart from "./SpeedupChart";
 import DemoFrame from "./DemoFrame";
+import SimLoop from "./SimLoop";
+import AsteroidSim from "../AsteroidSim";
+import simStill from "../../public/work/asteroid-demo.webp";
 import Footer from "../Footer";
 import ScrollEffects from "../ScrollEffects";
 
@@ -78,8 +81,12 @@ export default function Asteroid() {
                 <a className="link" href={REPO}>Read the code <Arrow /></a>
               </p>
             </div>
-            <div className="shot shot-light enter enter-2">
-              <Image src={heatmap} alt="Scatter plot: each dot is one simulated orbit, placed by how far its start was nudged and coloured by how close it came to Earth" sizes="(min-width: 1000px) 40vw, 100vw" priority />
+            {/* the project's own model, live: the same simulation as the home page's scene, played on a clock */}
+            <div className="enter enter-2">
+              <SimLoop>
+                <Image src={simStill} alt="The simulation: thousands of copies of one asteroid, spread into an arc, passing the Earth" sizes="(min-width: 1000px) 40vw, 100vw" priority />
+                <AsteroidSim />
+              </SimLoop>
             </div>
           </div>
         </section>
@@ -99,8 +106,13 @@ export default function Asteroid() {
                 <li>About 9.9%, the same from all three methods</li>
               </ul>
             </div>
-            <div className="shot shot-light">
-              <Image src={hist} alt="Two histograms of closest-approach distance: all 500,000 orbits, and the 9.9% that passed within 0.05 AU" sizes="(min-width: 1000px) 56vw, 100vw" />
+            <div className="p-figs">
+              <div className="shot shot-light">
+                <Image src={heatmap} alt="Scatter plot: each dot is one simulated orbit, placed by how far its start was nudged and coloured by how close it came to Earth" sizes="(min-width: 1000px) 28vw, 100vw" />
+              </div>
+              <div className="shot shot-light">
+                <Image src={hist} alt="Two histograms of closest-approach distance: all 500,000 orbits, and the 9.9% that passed within 0.05 AU" sizes="(min-width: 1000px) 56vw, 100vw" />
+              </div>
             </div>
           </div>
         </section>
