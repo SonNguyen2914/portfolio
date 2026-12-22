@@ -45,6 +45,12 @@ export const RACETIX_SITE = "https://cs4310.namson.dev";
 
 const STILL = "A picture of the site";
 const LIVE = "The live site";
+const OPENING = "Opening the live site";
+/* THE SITE'S OWN LOADING SCREEN. For about a second and a half after it loads, the site covers itself with its
+   logo, then fades that away (measured on cs4310.namson.dev, 12-22: the cover starts to go 1.5 s after the load
+   event and is gone 0.3 s later). Shown at once, that put a second RaceTix logo right under the scene's own.
+   So the window stays dark until the cover is on its way out, and the site fades in as its sale page appears. */
+const SPLASH = 1800;
 
 type View = { w: number; h: number; box: [number, number, number, number] };   // the site's window, and the part of it shown (x, y, width, height)
 const WIDE: View = { w: 1280, h: 1100, box: [20, 210, 1240, 726] };            // notice, ticket row, map and the box beside it
@@ -75,6 +81,7 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
     const sized = new ResizeObserver(fit);
     sized.observe(host); sized.observe(port);
     host.dataset.live = "";                         // the site is on its way: the picture that stands in for it goes
+    say.textContent = OPENING;
 
     const set = (next: boolean) => {
       if (!loaded) next = false;
@@ -103,7 +110,12 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
     /* a click that reached the frame takes the window's focus with it */
     const onBlur = () => window.setTimeout(() => { if (document.activeElement === frame) set(true); }, 0);
     /* until the site itself has arrived the bar says what is in the window: a picture */
-    const onLoad = () => { if (!frame.src) return; loaded = true; host.dataset.frame = on ? "on" : "ready"; say.textContent = LIVE; if (touch) rest(); };
+    let arrive = 0;
+    const onLoad = () => {
+      if (!frame.src) return;
+      window.clearTimeout(arrive);
+      arrive = window.setTimeout(() => { loaded = true; host.dataset.frame = on ? "on" : "ready"; say.textContent = LIVE; if (touch) rest(); }, SPLASH);
+    };
 
     frame.addEventListener("load", onLoad);
     cover.addEventListener("pointerenter", onEnter);
@@ -121,8 +133,8 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
          is asked first (an answer of any kind will do; from another site its content cannot be read, and need
          not be). No answer, and the picture stays, with the bar saying it is a picture. */
       fetch(RACETIX_SITE + "/", { mode: "no-cors", cache: "no-store" }).then(
-        () => { if (host.isConnected) frame.src = RACETIX_SITE + "/"; },
-        () => { delete host.dataset.live; },
+        () => { if (host.isConnected) { frame.src = RACETIX_SITE + "/"; say.textContent = OPENING; } },
+        () => { delete host.dataset.live; say.textContent = STILL; },
       );
     }, { rootMargin: "150% 0px 150% 0px" });
     fetchIt.observe(host);
@@ -143,6 +155,7 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("pointermove", onAway);
+      window.clearTimeout(arrive);
       on = false; frame.removeAttribute("src"); cover.hidden = false; say.textContent = STILL; delete host.dataset.frame; delete host.dataset.live;
     };
   }, []);
