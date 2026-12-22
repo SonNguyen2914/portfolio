@@ -423,18 +423,18 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
   const dwell = own ? Number(own.dataset.dwell) || 1900 : 1000;   // an entrance may say how long it takes (data-dwell, in ms)
   const LONG_AGO = -1e9;                            // an arrival that never waits (a page's own clock starts near zero)
   let side = 0 /* 1 the scene is still ahead, 2 it has gone by */, here = false, since = 0 /* when it arrived; 0: not yet */, lastP = 0, waitLoop = 0, focused = false;
-  /* ON A PHONE THE SCROLL CAN END THE WAIT. A flick of the thumb carries the
-     page a screen or two on its own; with only the clock to go by, the name
-     stayed over the project for the whole flick, the project went by behind
-     it unseen, and the reader could do nothing to hurry it. So there, a
-     reader who scrolls on past the first sixth of the hold takes the name
-     away themself: it is gone by three tenths, however little time has
-     passed, and the project has the rest of the hold. */
-  const byHand = pinned && window.matchMedia("(max-width: 999px)").matches;
+  /* THE SCROLL CAN END THE WAIT. A flick of the thumb carries the page a
+     screen or two on its own, and so does a hard spin of a mouse wheel or a
+     long swipe on a trackpad; with only the clock to go by, the name stayed
+     over the project for the whole of it, the project went by behind it
+     unseen, and the reader could do nothing to hurry it. So a reader who
+     scrolls on past the first sixth of the hold takes the name away
+     themself: it is gone by three tenths, however little time has passed,
+     and the project has the rest of the hold. */
   const gate = () => {
     if (!since) return 0;
     const timed = easeInOut(clamp01((performance.now() - since - dwell) / 450));
-    return byHand ? Math.max(timed, easeInOut(span(lastP, 0.16, 0.3))) : timed;
+    return pinned ? Math.max(timed, easeInOut(span(lastP, 0.16, 0.3))) : timed;
   };
   const hand = (p: number) => {
     const g = gate();
