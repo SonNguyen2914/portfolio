@@ -717,7 +717,8 @@ export default function FieldStage({ mode, enabled, heroAside }: {
             <p className={s.eyebrow}>La Liga · 20 Sep 2026</p>
             {/* a club's name never breaks inside itself: the line breaks
                 before "v" or before the visitors, never in "REAL / MADRID" */}
-            <h2 ref={storyH} id={hasHero ? "story-h" : "landing-match"} tabIndex={hasHero ? -1 : undefined}
+            {/* PORTFOLIO: aria-level 4, for the same reason as the panel names in CompPanel.tsx */}
+            <h2 aria-level={4} ref={storyH} id={hasHero ? "story-h" : "landing-match"} tabIndex={hasHero ? -1 : undefined}
               className={`${s.display} ${s.h3}`}>
               <span className={s.team}>{FOCUS.home.name}</span>{" "}
               <span className={s.vs}>v</span>{" "}

@@ -71,7 +71,10 @@ export default function CompPanel({ i }: { i: number }) {
     return (
       <>
         <p className={s.cpKick}><i className={s.pip} aria-hidden />Overview · two planes</p>
-        <h2 className={`${s.display} ${s.cpName}`}>Eleven competitions</h2>
+        {/* PORTFOLIO: read as a level-4 heading (aria-level; the tag and its look stay as in Trivela). On this site the
+            panel sits under the scene's name (h2) and the hero's line (h3); as h2s, the twelve layers put twelve
+            competition names into a screen reader's list of the page's main sections. */}
+        <h2 aria-level={4} className={`${s.display} ${s.cpName}`}>Eleven competitions</h2>
         <p className={s.cpMeta}>{FIELD.clubs.length + N_TEAMS} teams in all · clubs and national teams never share an axis</p>
         <p className={s.cpP}>Pick a competition to light its teams.</p>
         <Reads inplay={<>
@@ -86,7 +89,7 @@ export default function CompPanel({ i }: { i: number }) {
   return (
     <>
       <p className={s.cpKick}><i className={s.pip} aria-hidden />{c.grp} · {c.idx} / {NC} · {REGION[c.k]}</p>
-      <h2 className={`${s.display} ${s.cpName}`}>{c.name}</h2>
+      <h2 aria-level={4} className={`${s.display} ${s.cpName}`}>{c.name}</h2>{/* PORTFOLIO: aria-level, as above */}
       <p className={s.cpMeta}>{c.n} {c.pl.who} · rated {fmtElo(c.lo)}–{fmtElo(c.hi)}<br />{c.pl.plane} · {c.pl.passes} passes</p>
       {c.top
         ? <ol className={s.top3} aria-label="Top three by rating">
