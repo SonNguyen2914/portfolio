@@ -423,19 +423,38 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
   const dwell = own ? Number(own.dataset.dwell) || 1900 : 1000;   // an entrance may say how long it takes (data-dwell, in ms)
   const LONG_AGO = -1e9;                            // an arrival that never waits (a page's own clock starts near zero)
   let side = 0 /* 1 the scene is still ahead, 2 it has gone by */, here = false, since = 0 /* when it arrived; 0: not yet */, lastP = 0, waitLoop = 0, focused = false;
-  /* THE SCROLL CAN END THE WAIT. A flick of the thumb carries the page a
-     screen or two on its own, and so does a hard spin of a mouse wheel or a
-     long swipe on a trackpad; with only the clock to go by, the name stayed
-     over the project for the whole of it, the project went by behind it
-     unseen, and the reader could do nothing to hurry it. So a reader who
-     scrolls on past the first sixth of the hold takes the name away
-     themself: it is gone by three tenths, however little time has passed,
-     and the project has the rest of the hold. */
-  const gate = () => {
-    if (!since) return 0;
-    const timed = easeInOut(clamp01((performance.now() - since - dwell) / 450));
-    return pinned ? Math.max(timed, easeInOut(span(lastP, 0.16, 0.3))) : timed;
+  /* A FAST SCROLL HURRIES THE ENTRANCE; IT NEVER SKIPS IT. A flick of the
+     thumb, a hard spin of a wheel or a long swipe carries the page a screen
+     or two on its own. With only the clock to go by, the name stayed over
+     the project for the whole of it; cut short by the scroll, the entrance
+     was thrown away half drawn. So the entrance keeps its own clock
+     (`played`, in ms), and that clock runs faster while the scroll is
+     ahead of it: by how far the reader has come towards LEAVE_BY of the
+     hold, against how much of the entrance has played. At most MAX_RATE
+     times its own speed, so it is always seen whole, and the name then
+     goes as quickly. A reader at an ordinary pace is never ahead, and
+     sees it at its own speed. The entrance's own animation (CSS or its
+     own drawing) is told the rate through `data-rate`. */
+  const MAX_RATE = 4, LEAVE_BY = 0.28, FADE = 450;
+  let played = 0, ticked = 0;
+  const setRate = (r: number) => {
+    if (!own) return;
+    const v = r.toFixed(2);
+    if (own.dataset.rate === v) return;
+    own.dataset.rate = v;
+    own.getAnimations({ subtree: true }).forEach((an) => { an.playbackRate = r; });
   };
+  const rateNow = () => {
+    const ahead = clamp01(lastP / LEAVE_BY) - clamp01(played / (dwell + FADE));
+    return lerp(1, MAX_RATE, clamp01(ahead / 0.08));
+  };
+  const advance = () => {
+    const now = performance.now();
+    if (since && since !== LONG_AGO) { const r = rateNow(); played += (now - (ticked || now)) * r; setRate(r); }
+    ticked = now;
+  };
+  const restart = () => { played = 0; ticked = 0; setRate(1); };
+  const gate = () => (!since ? 0 : since === LONG_AGO ? 1 : easeInOut(clamp01((played - dwell) / FADE)));
   const hand = (p: number) => {
     const g = gate();
     const out = easeInOut(span(p, 0.05, 0.2)) * g;  // the name gives way…
@@ -448,6 +467,7 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
   };
   const wait = () => {
     waitLoop = 0;
+    advance();
     hand(lastP);
     if (gate() < 1 && here && !stopped) waitLoop = requestAnimationFrame(wait);
   };
@@ -470,6 +490,7 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
         } else if (!here) {                                                               // arrived
           here = true;
           since = side === 1 && !focused ? performance.now() : LONG_AGO;
+          restart();
           kick();
         }
         return clamp01((BAR - r.top) / travel);

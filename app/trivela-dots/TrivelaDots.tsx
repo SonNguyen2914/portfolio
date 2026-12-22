@@ -91,10 +91,13 @@ export default function TrivelaDots() {
       }
     };
 
-    let frame = 0, began = 0, playing = false, named = false;
+    let frame = 0, began = 0, t = 0, playing = false, named = false;
     const name = (on: boolean) => { if (on !== named) { named = on; el.classList.toggle("named", on); } };
+    /* its own clock, in seconds; scroll.ts may hurry it through `data-rate` while a fast scroll is ahead of it */
     const tick = () => {
-      const t = (performance.now() - began) / 1000;
+      const now = performance.now();
+      t += ((now - began) / 1000) * (Number(el.dataset.rate) || 1);
+      began = now;
       draw(Math.min(t, LENGTH));
       /* the scene's own line of words comes back once the name is whole */
       if (t >= DONE - 0.25) name(true);
@@ -105,7 +108,7 @@ export default function TrivelaDots() {
       const play = el.classList.contains("play");
       if (play && !playing) {
         /* the canvas still holds the finished name, and the class that has just arrived makes it visible at once: empty it now, before the next paint, or the whole name shows for one frame ahead of its own entrance */
-        playing = true; began = performance.now(); name(false); draw(0);
+        playing = true; began = performance.now(); t = 0; name(false); draw(0);
         if (!frame) frame = requestAnimationFrame(tick);
       }
       else if (!play && playing) { playing = false; if (frame) { cancelAnimationFrame(frame); frame = 0; } name(false); draw(LENGTH); }

@@ -24,6 +24,17 @@ export const RACETIX_SITE = "https://cs4310.namson.dev";
 
 const STILL = "A picture of the site";
 
+/* ONLY THE SEAT MAP. The site is drawn at a fixed size of its own and
+   cut down to its map panel (.mapbox on the site), scaled to fill the
+   space and centred: the header, the event and the ticket panel stay
+   out of sight, and "Open in a tab" is the whole site. The frame is from
+   another site, so the panel cannot be found from here; where it sits at
+   each size was measured on the site (2026-12-21) and is written down
+   here. If the site's layout moves, these numbers move with it. */
+type View = { w: number; h: number; box: [number, number, number, number] };   // the site's window, and its map panel in it (x, y, width, height)
+const WIDE: View = { w: 1280, h: 1100, box: [20, 320, 884, 616] };
+const NARROW: View = { w: 430, h: 932, box: [16, 437, 398, 340] };            // the site's phone layout, where the map is its own width
+
 export default function RaceTixLive() {
   const strip = useRef<HTMLDivElement | null>(null);
 
@@ -36,6 +47,21 @@ export default function RaceTixLive() {
     if (conn?.saveData) return;
 
     let on = false, top0 = 0, wait = 0;
+    const fit = () => {
+      /* room is kept under the map for the button that hands it over, so the button never sits on a seat */
+      const cw = host.clientWidth, ch = host.clientHeight - bar.offsetHeight - 76;
+      if (cw < 1 || ch < 1) return;
+      const v = cw < 700 ? NARROW : WIDE, [bx, by, bw, bh] = v.box;
+      const k = Math.min(cw / bw, ch / bh);
+      const x = (cw - bw * k) / 2 - bx * k, y = bar.offsetHeight + 8 + (ch - bh * k) / 2 - by * k;
+      frame.style.width = `${v.w}px`;
+      frame.style.height = `${v.h}px`;
+      frame.style.clipPath = `inset(${by}px ${v.w - bx - bw}px ${v.h - by - bh}px ${bx}px round 14px)`;
+      frame.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
+    };
+    fit();
+    const sized = new ResizeObserver(fit);
+    sized.observe(host);
     const set = (next: boolean, focus = false) => {
       if (on === next) return;
       on = next;
@@ -78,6 +104,8 @@ export default function RaceTixLive() {
     io.observe(host);
     return () => {
       io.disconnect();
+      sized.disconnect();
+      frame.style.width = frame.style.height = frame.style.clipPath = frame.style.transform = "";
       if (wait) cancelAnimationFrame(wait);
       frame.removeEventListener("load", onLoad);
       use.removeEventListener("click", toggle);
