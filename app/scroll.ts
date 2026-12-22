@@ -91,15 +91,23 @@ const all = (q: string, root: ParentNode = document) => [...root.querySelectorAl
 function tone(): () => void {
   const bar = document.querySelector<HTMLElement>("[data-top]");
   const darks = all("[data-dark]");
-  if (!bar || !darks.length) return () => {};
+  /* THE FOOT OF THE PAGE. The closing band is a colour of its own, and at the page's end a phone's browser shows a
+     strip of the page's ground under it, behind its address bar: paper under a blue band (seen in the iPhone
+     simulator, 12-22). While the closing band is on screen, and no dark project is under the top bar, the ground
+     is the band's colour. The top bar and the theme colour stay as they are. */
+  const foot = document.querySelector<HTMLElement>("footer.foot");
+  if (!bar || (!darks.length && !foot)) return () => {};
   const root = document.documentElement;
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   const paper = meta?.content;
   const off = register({
     last: NaN,
     measure: () => {},
-    read: () => darks.findIndex((d) => { const r = d.getBoundingClientRect(); return r.top < BAR + 1 && r.bottom > BAR + 1; }) + 1,
-    draw: (k) => {
+    /* twice the dark project's number, plus one when the closing band is on screen */
+    read: () => 2 * (darks.findIndex((d) => { const r = d.getBoundingClientRect(); return r.top < BAR + 1 && r.bottom > BAR + 1; }) + 1)
+      + (foot && foot.getBoundingClientRect().top < window.innerHeight ? 1 : 0),
+    draw: (v) => {
+      const k = v >> 1;
       if (k) {
         bar.dataset.tone = "dark";
         const ground = getComputedStyle(darks[k - 1]).backgroundColor;
@@ -107,7 +115,7 @@ function tone(): () => void {
         if (meta) meta.content = ground;
       } else {
         delete bar.dataset.tone;
-        root.style.backgroundColor = document.body.style.backgroundColor = "";
+        root.style.backgroundColor = document.body.style.backgroundColor = v & 1 && foot ? getComputedStyle(foot).backgroundColor : "";
         if (meta && paper) meta.content = paper;
       }
     },
