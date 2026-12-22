@@ -515,7 +515,9 @@ html[data-pin="on"] .scene-media { width: min(100%, calc((100svh - 65px) * var(-
 /* ── narrower screens ─────────────────────────────────────────────── */
 @media (max-width: 999px) {
   :root { --gut: 24px; }
-  .hero { min-height: 0; padding-block: 64px; }
+  /* the first screen is the hero's alone on a tablet too: where its words and list are shorter than the screen (an
+     upright tablet) they sit in the middle of it, and the first project no longer shows under them */
+  .hero { padding-block: 64px; }
   .hero-in, .foot-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .toc a { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
   .thumb { width: clamp(96px, 18vw, 160px); }
