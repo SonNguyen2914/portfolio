@@ -128,7 +128,7 @@ export const SCENES: Scene[] = [
       { label: "Open RaceTix", href: "https://cs4310.namson.dev" },
       { label: "Read the code", href: "https://github.com/SonNguyen2914/cs4310-ticketing" },
     ],
-    frames: 0, ratio: 2, stage: "#0c0d10", hold: "95vh",   // no recording: the scene holds the site itself (app/RaceTixLive.tsx), so the scroll has nothing to play through
+    frames: 0, ratio: 2, stage: "#0c0d10", hold: "60vh",   // no recording: the scene holds the site itself (app/RaceTixLive.tsx), so the scroll has nothing to play through, and the hold is only long enough for the name to give way and the card to be seen (95vh before 12-22: most of a screen of scrolling with nothing changing)
     alt: "The RaceTix seat map during a live sale, with tickets left by price",
   },
   {

@@ -217,7 +217,7 @@ export default function AsteroidTitle({ id, name }: { id: string; name: string }
       for (let b = 0; b < L; b++) {
         if (!sn[b]) continue;
         const mid = sg[b] / sn[b], u = rnd(b * 3.7, 1.3), v = rnd(b * 5.1, 8.2), w = rnd(b * 2.3, 4.4);
-        rocks.push({ x: gx + sx[b] / sn[b], y: gy + sy[b] / sn[b], r: Math.max(3.5, Math.min(30, Math.sqrt(sn[b]) / sc * 0.36)), from: mid - GATHER, to: mid + GATHER,
+        rocks.push({ x: gx + sx[b] / sn[b], y: gy + sy[b] / sn[b], r: Math.max(5, Math.min(30, Math.sqrt(sn[b]) / sc * 0.36 * (k < 0.6 ? 1.35 : 1))),   // a phone's letters are small: its rocks are a third larger for their letter, and never under 5 px from: mid - GATHER, to: mid + GATHER,
           sx: 1 + 0.22 * u, sy: 0.82 + 0.14 * v, shift: Math.floor(w * EDGE.length), spin: (u < 0.5 ? -1 : 1) * (0.12 + 0.3 * v), lag: 0.3 * w, bend: (v - 0.5) * 2 });
       }
       for (let i = 0; i < owner.length; i++) owner[i] = Math.min(owner[i], Math.max(0, rocks.length - 1));

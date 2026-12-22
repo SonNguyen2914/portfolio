@@ -467,7 +467,7 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
       head.style.transform = `translate3d(0,${(-32 * out).toFixed(1)}px,0)`;
     }
     const lit = easeInOut(span(p, 0.03, 0.22)) * g; // …as the picture comes up to full
-    media.style.opacity = lerp(0.3, 1, lit).toFixed(3);
+    media.style.opacity = lerp(carry ? 0.17 : 0.3, 1, lit).toFixed(3);   // dimmer still behind a name that is drawn in light of its own: the simulation's bright arc runs right behind the asteroid's
     media.style.transform = `scale(${lerp(1.06, 1, lit).toFixed(4)})`;
     media.style.filter = lit >= 1 ? "" : `blur(${(10 * (1 - lit)).toFixed(1)}px)`;   // soft behind the name, sharp when it plays
   };
