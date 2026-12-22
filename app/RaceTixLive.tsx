@@ -110,12 +110,20 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
     /* a click that reached the frame takes the window's focus with it */
     const onBlur = () => window.setTimeout(() => { if (document.activeElement === frame) set(true); }, 0);
     /* until the site itself has arrived the bar says what is in the window: a picture */
-    let arrive = 0;
-    const onLoad = () => {
-      if (!frame.src) return;
+    /* THE WAIT COUNTS ONLY WHILE THE WINDOW IS ON SCREEN. The site is fetched before the reader reaches it, and a
+       browser does not run a frame that is off screen: its loading logo then plays when the card scrolls into
+       view, however long ago it loaded (seen 12-22: revealed on a clock from the load alone, the logo was still
+       playing in the card). So the clock starts when the site has loaded AND the window is in view, and starts
+       over if the window leaves. */
+    let arrive = 0, arrived = false, inView = false;
+    const count = () => {
       window.clearTimeout(arrive);
+      if (!arrived || !inView || loaded) return;
       arrive = window.setTimeout(() => { loaded = true; host.dataset.frame = on ? "on" : "ready"; say.textContent = LIVE; if (touch) rest(); }, SPLASH);
     };
+    const onLoad = () => { if (!frame.src) return; arrived = true; count(); };
+    const inSight = new IntersectionObserver((es) => { inView = es[es.length - 1].isIntersecting; count(); });
+    inSight.observe(port);
 
     frame.addEventListener("load", onLoad);
     cover.addEventListener("pointerenter", onEnter);
@@ -155,7 +163,7 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("pointermove", onAway);
-      window.clearTimeout(arrive);
+      window.clearTimeout(arrive); inSight.disconnect();
       on = false; frame.removeAttribute("src"); cover.hidden = false; say.textContent = STILL; delete host.dataset.frame; delete host.dataset.live;
     };
   }, []);
