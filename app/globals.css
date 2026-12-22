@@ -343,31 +343,41 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 }
 .tv :focus-visible { outline: 2px solid var(--ink-hi); outline-offset: 2px; border-radius: 4px; }
 .scene-media-live { width: 100% !important; min-width: 0; aspect-ratio: auto !important; justify-self: stretch; }
-/* THE RACETIX SCENE holds the site itself in a frame (app/RaceTixLive.tsx):
-   a strip that says what it is and hands it over, the frame under it over
-   the still picture. The frame is looked at, not touched, until the reader
-   takes it: a page that scrolls must not stop on a map that zooms. */
-.scene-media-frame { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); width: 100% !important; aspect-ratio: auto !important; height: min(86svh, 780px); background: var(--stage); border-block: 1px solid rgba(255, 255, 255, 0.09); overflow: hidden; }
-/* THE PICTURE OF THE SALE is what the scene shows until the reader takes the site: whole on a wide screen, with
-   room under it for the button; on a phone, its seat map alone at the screen's width (the map is the left 72% of
-   the picture), in the middle of the space, the button under it. Taken, it gives way to the site. */
-.scene-media-frame { container-type: size; }
-.scene-media-frame img { grid-area: 2 / 1; min-height: 0; align-self: start; height: calc(100% - 76px); padding: 14px var(--gut) 0; object-fit: contain; object-position: 50% 50%; transition: opacity 320ms ease; }
-.scene-media-frame[data-frame="on"] img { opacity: 0; }
-.frame-strip { grid-area: 1 / 1; position: relative; z-index: 3; min-width: 0; display: flex; align-items: center; gap: 8px 20px; min-height: 48px; padding: 0 var(--gut); background: #121318; border-bottom: 1px solid rgba(255, 255, 255, 0.09); color: var(--panel-ink-2); font-size: 0.875rem; }
+/* THE RACETIX SCENE holds the site itself in a frame (app/RaceTixLive.tsx),
+   presented as one card in the middle of the stage: a window whose top bar
+   says what it is and hands it over, the site's whole seat map in it, and
+   the button under it. The card is as wide as the stage allows and never
+   taller than leaves room for that button (cq units: the stage's own size).
+   The frame is looked at, not touched, until the reader takes it: a page
+   that scrolls must not stop on a map that zooms. */
+.scene-media-frame { --pad: 12px; --mw: 884; --mh: 616; display: grid; place-items: center; width: 100% !important; aspect-ratio: auto !important; height: min(86svh, 780px); background: var(--stage); border-block: 1px solid rgba(255, 255, 255, 0.09); overflow: hidden; container-type: size; }
+.frame-unit { position: relative; width: min(100% - 2 * var(--gut), 1100px); margin-bottom: 72px; }
+@supports (height: 1cqh) {
+  /* as wide as the stage allows, or as the height allows once the bar (49), the button (72 + 44) and air (40) are taken off */
+  .frame-unit { width: min(100cqw - 2 * var(--gut), 1180px, (100cqh - 205px - 2 * var(--pad)) * var(--mw) / var(--mh) + 2 * var(--pad)); }
+}
+.frame-card { border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 16px; overflow: hidden; background: #121318; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7); }
+.frame-strip { min-width: 0; display: flex; align-items: center; gap: 8px 20px; min-height: 48px; padding: 0 18px; background: #121318; border-bottom: 1px solid rgba(255, 255, 255, 0.09); color: var(--panel-ink-2); font-size: 0.875rem; }
 .frame-where { display: flex; align-items: baseline; gap: 12px; min-width: 0; margin-right: auto; white-space: nowrap; overflow: hidden; }
 .frame-say { color: var(--panel-ink); }
 .frame-url { font-family: var(--mono); font-size: 13px; letter-spacing: 0.01em; overflow: hidden; text-overflow: ellipsis; }
 .frame-use, .frame-out { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; color: var(--panel-ink); white-space: nowrap; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.28); text-underline-offset: 4px; }
 .frame-use[hidden] { display: none; }
 .frame-out { color: var(--panel-ink-2); }
-.frame { grid-area: 1 / 1 / -1 / -1; position: absolute; top: 0; left: 0; z-index: 1; transform-origin: 0 0; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity 320ms ease; color-scheme: dark; }
-.scene-media-frame[data-frame="on"] .frame { opacity: 1; }
+.frame-view { padding: var(--pad); background: var(--stage); }
+/* the window's opening: the shape of the site's map panel */
+.frame-port { position: relative; aspect-ratio: var(--mw) / var(--mh); overflow: hidden; border-radius: 14px; }
+/* the picture that stands in for the site where the site cannot come: its seat map is the left of it */
+.scene-media-frame .frame-port img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; transition: opacity 320ms ease; }
+.scene-media-frame[data-live] .frame-port img { opacity: 0; }
+.frame { position: absolute; top: 0; left: 0; z-index: 1; transform-origin: 0 0; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity 320ms ease; color-scheme: dark; }
+.scene-media-frame[data-frame] .frame { opacity: 1; }
 .scene-media-frame[data-frame="on"] .frame { pointer-events: auto; }
-.scene-media-frame[data-frame="on"] { outline: 2px solid var(--panel-accent); outline-offset: -2px; }
-.frame-cover { grid-area: 2 / 1; z-index: 2; display: grid; place-items: end center; padding: 0 0 28px; border: 0; background: none; font: inherit; color: var(--panel-ink); cursor: pointer; }
+.scene-media-frame[data-frame="on"] .frame-card { border-color: var(--panel-accent); box-shadow: 0 0 0 1px var(--panel-accent), 0 30px 70px -30px rgba(0, 0, 0, 0.7); }
+/* the button: all of the window's opening hands the site over, and its words sit under the card */
+.frame-cover { position: absolute; z-index: 2; left: 0; right: 0; top: 49px; bottom: 0; border: 0; border-radius: 0 0 16px 16px; background: none; font: inherit; color: var(--panel-ink); cursor: pointer; }
 .frame-cover[hidden] { display: none; }
-.frame-cover span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: rgba(18, 19, 24, 0.86); border: 1px solid rgba(255, 255, 255, 0.2); font-size: 0.9375rem; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease; }
+.frame-cover span { position: absolute; left: 50%; top: calc(100% + 20px); translate: -50% 0; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: rgba(18, 19, 24, 0.86); border: 1px solid rgba(255, 255, 255, 0.2); font-size: 0.9375rem; white-space: nowrap; transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease; }
 .frame-cover:focus-visible { outline-offset: -4px; }
 @media (hover: hover) and (pointer: fine) {
   .frame-cover:hover span { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.42); background: rgba(28, 29, 36, 0.92); transition-duration: 160ms; }
@@ -375,14 +385,13 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 }
 .frame-cover:active span { transform: translateY(1px) scale(0.985); transition-duration: 90ms; }
 @media (max-width: 699px) {
+  /* a phone: the site's own phone layout, where the map panel is squarer */
+  .scene-media-frame { --pad: 8px; --mw: 398; --mh: 340; }
+  .frame-unit { width: calc(100% - 24px); }
+  @supports (height: 1cqh) { .frame-unit { width: min(100cqw - 24px, (100cqh - 205px - 2 * var(--pad)) * var(--mw) / var(--mh) + 2 * var(--pad)); } }
+  .frame-strip { gap: 8px 14px; padding: 0 14px; }
   .frame-url { display: none; }
-  .frame-strip { gap: 8px 14px; }
   .scene-media-frame[data-frame="on"] .frame-out { display: none; }
-  .scene-media-frame img { justify-self: start; align-self: center; width: 138.5%; max-width: none; height: auto; padding: 0; margin-bottom: 76px; object-fit: fill; }
-  /* the button sits just under the map, not at the foot of the screen (cq units: the frame's own size) */
-  @supports (height: 1cqh) {
-    .frame-cover { place-items: start center; padding: calc((100cqh - 48px - 76px) / 2 + 34.4cqw + 18px) 0 0; }
-  }
 }
 html[data-pin="on"] .scene-media-frame { height: 100%; justify-self: stretch; }
 /* THE ASTEROID SCENE'S NAME burns down to asteroids, one for each letter

@@ -16,13 +16,15 @@ import { useEffect, useRef } from "react";
    too, but only while the keyboard is on this page and not in the frame:
    a frame from another site keeps its own key presses.)
 
-   WHAT IS SHOWN FIRST IS THE PICTURE, NOT THE SITE (Son, 2026-12-22, of the
-   live map while its box office was down: "it looked so bad"). The site
-   draws every section grey when its server is offline, and nothing here
-   can tell whether it is. So until the reader takes it, the scene shows
-   the picture of a sale in progress, with its price colours, and the
-   strip says it is a picture. The site loads behind it and is what the
-   reader gets the moment they take it.
+   IT IS PRESENTED AS ONE CARD (Son, 2026-12-22: the grey map of a sale
+   that is offline "isnt a problem, the presentation was"). A window with
+   a bar across its top that says what it is, the site's whole seat map
+   in it, and the button that hands it over under it; the three sit
+   together in the middle of the stage, on a phone as on a wide screen.
+   The map is never cut off and never left small in an empty screen with
+   its bar and its button at the far edges. The picture of the site is
+   only what stands in the window where the site cannot come (no script,
+   data saving).
 
    The site is fetched only when the scene is near. Without script, or
    with data saving on, the still picture stays, the strip says it is a
@@ -30,7 +32,7 @@ import { useEffect, useRef } from "react";
 
 export const RACETIX_SITE = "https://cs4310.namson.dev";
 
-const STILL = "A picture of the sale";
+const STILL = "A picture of the site";
 
 /* ONLY THE SEAT MAP. The site is drawn at a fixed size of its own and
    cut down to its map panel (.mapbox on the site), scaled to fill the
@@ -43,40 +45,32 @@ type View = { w: number; h: number; box: [number, number, number, number] };   /
 const WIDE: View = { w: 1280, h: 1100, box: [20, 320, 884, 616] };
 const NARROW: View = { w: 430, h: 932, box: [16, 437, 398, 340] };            // the site's phone layout, where the map is its own width
 
-export default function RaceTixLive() {
+export default function RaceTixLive({ children }: { children?: React.ReactNode }) {
   const strip = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const bar = strip.current, host = bar?.parentElement;
+    const bar = strip.current, host = bar?.closest<HTMLElement>(".scene-media-frame"), port = host?.querySelector<HTMLElement>(".frame-port");
     const frame = host?.querySelector<HTMLIFrameElement>("iframe"), cover = host?.querySelector<HTMLButtonElement>(".frame-cover");
     const use = bar?.querySelector<HTMLButtonElement>(".frame-use"), say = bar?.querySelector<HTMLElement>(".frame-say");
-    if (!bar || !host || !frame || !cover || !use || !say || typeof IntersectionObserver === "undefined") return;
+    if (!bar || !host || !port || !frame || !cover || !use || !say || typeof IntersectionObserver === "undefined") return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
 
     let on = false, top0 = 0, wait = 0;
+    /* the window's opening has the map panel's own shape (globals.css); the site is scaled so its panel fills it */
     const fit = () => {
-      /* room is kept under the map for the button that hands it over, so the button never sits on a seat */
-      const top = bar.offsetHeight, cw = host.clientWidth, ch = host.clientHeight - top - 76;
-      if (cw < 1 || ch < 1) return;
-      let v = WIDE, cut = WIDE.box, k: number, x: number, y: number, round = 14;
-      if (cw >= 700) {                                // a wide screen: the whole map panel, as large as fits
-        k = Math.min(cw / cut[2], ch / cut[3]);
-        x = (cw - cut[2] * k) / 2; y = top + 8 + (ch - cut[3] * k) / 2;
-      } else {                                        // a phone: the site's own phone layout, its whole map
-        v = NARROW; cut = NARROW.box;
-        k = Math.min(cw / cut[2], ch / cut[3]);
-        x = (cw - cut[2] * k) / 2; y = top + 8 + (ch - cut[3] * k) / 2;
-      }
-      const [bx, by, bw, bh] = cut;
+      const pw = port.clientWidth;
+      if (pw < 1) return;
+      const v = host.clientWidth < 700 ? NARROW : WIDE, [bx, by, bw, bh] = v.box, k = pw / bw;
       frame.style.width = `${v.w}px`;
       frame.style.height = `${v.h}px`;
-      frame.style.clipPath = `inset(${by}px ${v.w - bx - bw}px ${v.h - by - bh}px ${bx}px round ${round}px)`;
-      frame.style.transform = `translate3d(${(x - bx * k).toFixed(1)}px, ${(y - by * k).toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
+      frame.style.clipPath = `inset(${by}px ${v.w - bx - bw}px ${v.h - by - bh}px ${bx}px round 14px)`;
+      frame.style.transform = `translate3d(${(-bx * k).toFixed(1)}px, ${(-by * k).toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
     };
     fit();
     const sized = new ResizeObserver(fit);
-    sized.observe(host);
+    sized.observe(host); sized.observe(port);
+    host.dataset.live = "";                         // the site is on its way: the picture that stands in for it goes
     const set = (next: boolean, focus = false) => {
       if (on === next) return;
       on = next;
@@ -85,7 +79,7 @@ export default function RaceTixLive() {
       cover.hidden = on;
       use.textContent = on ? "Back to the page" : "Use it here";
       use.setAttribute("aria-pressed", String(on));
-      say.textContent = on ? "The live site, in use" : STILL;
+      say.textContent = on ? "The live site, in use" : "The live site";
       top0 = host.getBoundingClientRect().top;
       fit();
       if (focus) (on ? frame : use).focus({ preventScroll: true });
@@ -104,7 +98,7 @@ export default function RaceTixLive() {
     const toggle = () => set(!on, true);
     const take = () => set(true, true);
     /* until the site itself has arrived the strip says what is under it: a picture */
-    const onLoad = () => { if (!frame.src) return; host.dataset.frame = on ? "on" : "ready"; cover.hidden = on; use.hidden = false; say.textContent = on ? "The live site, in use" : STILL; };
+    const onLoad = () => { if (!frame.src) return; host.dataset.frame = on ? "on" : "ready"; cover.hidden = on; use.hidden = false; say.textContent = on ? "The live site, in use" : "The live site"; };
 
     frame.addEventListener("load", onLoad);
     use.addEventListener("click", toggle);
@@ -129,19 +123,26 @@ export default function RaceTixLive() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
-      on = false; frame.tabIndex = -1; frame.removeAttribute("src"); cover.hidden = true; use.hidden = true; say.textContent = STILL; delete host.dataset.frame;
+      on = false; frame.tabIndex = -1; frame.removeAttribute("src"); cover.hidden = true; use.hidden = true; say.textContent = STILL; delete host.dataset.frame; delete host.dataset.live;
     };
   }, []);
 
   return (
-    <>
-      <div ref={strip} className="frame-strip">
-        <p className="frame-where"><span className="frame-say">{STILL}</span><span className="frame-url">{RACETIX_SITE.replace("https://", "")}</span></p>
-        <button type="button" className="frame-use" aria-pressed="false" hidden>Use it here</button>
-        <a className="frame-out" href={RACETIX_SITE}>Open in a tab <span className="arr" aria-hidden>→</span></a>
+    <div className="frame-unit">
+      <div className="frame-card">
+        <div ref={strip} className="frame-strip">
+          <p className="frame-where"><span className="frame-say">{STILL}</span><span className="frame-url">{RACETIX_SITE.replace("https://", "")}</span></p>
+          <button type="button" className="frame-use" aria-pressed="false" hidden>Use it here</button>
+          <a className="frame-out" href={RACETIX_SITE}>Open in a tab <span className="arr" aria-hidden>→</span></a>
+        </div>
+        <div className="frame-view">
+          <div className="frame-port">
+            {children}
+            <iframe className="frame" title="RaceTix, the live demo site" tabIndex={-1} referrerPolicy="strict-origin-when-cross-origin" />
+          </div>
+        </div>
       </div>
-      <iframe className="frame" title="RaceTix, the live demo site" tabIndex={-1} referrerPolicy="strict-origin-when-cross-origin" />
       <button type="button" className="frame-cover" hidden><span>Use RaceTix here</span></button>
-    </>
+    </div>
   );
 }
