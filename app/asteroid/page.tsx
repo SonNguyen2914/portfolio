@@ -7,6 +7,7 @@ import accuracy from "../../public/asteroid/surrogate-accuracy.webp";
 import { GITHUB } from "../site";
 import { METHODS, RUNS } from "./data";
 import SpeedupChart from "./SpeedupChart";
+import DemoFrame from "./DemoFrame";
 import Footer from "../Footer";
 import ScrollEffects from "../ScrollEffects";
 
@@ -165,12 +166,14 @@ export default function Asteroid() {
             <div className="p-demo-head" data-reveal="children">
               <h2>Launch one yourself</h2>
               <p className="body">
-                Drag on the scene to launch an asteroid. Right-drag to rotate, scroll to zoom. The
-                Monte Carlo button sprays copies from your last launch point.
+                Drag on the scene to launch an asteroid, or press Aim at Earth for one on an impact
+                course. Right-drag turns the view, and the wheel zooms once you have clicked it; on a
+                phone, one finger launches and two fingers turn and zoom. Monte Carlo sprays copies of
+                your last launch.
               </p>
             </div>
             <div className="demo-frame">
-              <iframe src="/asteroid/demo.html" title="Interactive 3D asteroid orbit demo" loading="lazy" />
+              <DemoFrame />
             </div>
             <p className="acts">
               <a className="link" href="/asteroid/demo.html">Open the demo full screen <Arrow /></a>
