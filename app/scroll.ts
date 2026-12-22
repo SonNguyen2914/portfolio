@@ -580,7 +580,9 @@ function playOnArrival(): () => void {
            above 62% of the screen) left a name hidden while it stood in full view: opened at a project's link,
            the reader met its number and year over an empty gap. On a short screen without the hold the name
            arrives as soon as its middle is on screen with a little to spare. */
-        const line = vh < 560 && document.documentElement.dataset.pin !== "on" ? 0.9 : 0.62;
+        /* `data-play="early"` (the speedup chart): a thing that reads as broken while it waits arrives as soon as
+           most of it is on screen. */
+        const line = el.dataset.play === "early" || (vh < 560 && document.documentElement.dataset.pin !== "on") ? 0.9 : 0.62;
         if (r.bottom <= 0 || r.top >= vh) on = 0;                    // gone: wait again
         else if (r.top + r.height / 2 <= vh * line && r.top >= 0) on = 1;   // arrived
         return on;

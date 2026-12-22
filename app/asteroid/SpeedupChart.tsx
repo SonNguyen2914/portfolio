@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type React from "react";
 import { RUNS } from "./data";
 
 /* SPEEDUP OVER THE CPU BASELINE, BY NUMBER OF SIMULATIONS.
@@ -8,7 +9,13 @@ import { RUNS } from "./data";
    plot (plots/benchmarks.png, NVIDIA A40 on NCSA Delta). Two series, so
    there is a legend; only the last pair is labelled on the chart, the
    rest are in the tooltip and in the table under it. The two colours
-   were checked against the paper with the dataviz validator. */
+   were checked against the paper with the dataviz validator.
+
+   ITS ENTRANCE: when the chart comes on screen (data-play, app/scroll.ts)
+   the five pairs appear in turn from the smallest run to the largest,
+   each at its true height: the story the note beside it tells, that the
+   GPU only pays off with enough work. Nothing grows or counts up, so no
+   bar ever shows a figure that is not the project's. */
 const W = 720, H = 340, L = 44, R = 16, T = 28, B = 40;
 const MAX = 125, BAR = 24, GAP = 2;
 const y = (v: number) => T + (H - T - B) * (1 - v / MAX);
@@ -22,7 +29,7 @@ function column(x: number, v: number) {
 export default function SpeedupChart() {
   const [on, setOn] = useState<number | null>(null);
   return (
-    <figure className="chart">
+    <figure className="chart" data-play="early">
       <figcaption className="chart-head">
         <span className="chart-title">Speedup over the CPU baseline</span>
         <span className="legend">
@@ -41,7 +48,7 @@ export default function SpeedupChart() {
           {RUNS.map((d, i) => {
             const cx = L + band * i + band / 2, x1 = cx - BAR - GAP / 2, x2 = cx + GAP / 2, last = i === RUNS.length - 1;
             return (
-              <g key={d.n} className={on === null || on === i ? "" : "dim"}>
+              <g key={d.n} className={on === null || on === i ? "pair" : "pair dim"} style={{ "--i": i } as React.CSSProperties}>
                 <path d={column(x1, d.rk4)} className="s1" />
                 <path d={column(x2, d.nn)} className="s2" />
                 {last && <text x={x1 + BAR - 2} y={y(d.rk4) - 8} textAnchor="end" className="val">{d.rk4}×</text>}
