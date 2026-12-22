@@ -386,11 +386,13 @@ export default function AsteroidSim() {
       const mx = lerp(R.x[s0], R.x[s0 + 1], fr) / Q, my = lerp(R.y[s0], R.y[s0 + 1], fr) / Q;
       put(mx, my, 0);
       const calm = (1 - sort) * dim;
+      let markY = NaN;                               // where the measured asteroid is drawn, for the Earth's name to keep clear of its arc
       if (PS && PX > -20 && PX < W + 20 && PY > -20 && PY < H + 20 && calm > 0.05) {
         ctx.strokeStyle = `rgba(255,255,255,${(0.7 * calm).toFixed(2)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(PX, PY, 7, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = `rgba(255,255,255,${calm.toFixed(2)})`; ctx.beginPath(); ctx.arc(PX, PY, 2.4, 0, Math.PI * 2); ctx.fill();
         /* its name stands clear of the crowd it travels in: up a short line, on a patch of the sky's dark */
         const mX = PX, mY = PY, up = mY > 90 ? -1 : 1, tY = mY + up * 46;
+        markY = mY;
         ctx.strokeStyle = `rgba(255,255,255,${(0.6 * calm).toFixed(2)})`; ctx.beginPath(); ctx.moveTo(mX, mY + up * 8); ctx.lineTo(mX, tY - up * 11); ctx.stroke();
         ctx.font = `13px ${font}`;
         const tw = ctx.measureText("as measured").width + 16, tX = Math.max(8, Math.min(W - tw - 8, mX - tw / 2));
@@ -402,7 +404,11 @@ export default function AsteroidSim() {
           label("Earth", eX + 13, eY + 1, 0.8 * calm);
           label(`${CLOSE_AU} AU · ${(CLOSE / 1e9).toFixed(2)} million km`, eX, eY - ball - 14, 0.72 * calm * near, "center");
         } else if (eX < W - 70) label("Earth", eX + Math.max(ball, 6) + 9, eY, 0.74 * calm);
-        else label("Earth", eX - Math.max(ball, 6) - 9, eY, 0.74 * calm, "right");
+        else {
+          /* no room beside it at the picture's right edge: under it, or over it when the arc is under (to its left the name sat on the arc) */
+          const side = markY >= eY ? -1 : 1;
+          label("Earth", Math.min(W - 8, eX + 22), eY + side * (Math.max(ball, 6) + 15), 0.74 * calm, "right");
+        }
         if (near < 0.5) label("Sun", sunX + 20, sunY + 20, 0.7 * calm * (1 - near * 2));
       }
 
