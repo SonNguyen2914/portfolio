@@ -31,7 +31,11 @@ import { useEffect, useRef } from "react";
                     still for a moment with the card on screen. While the
                     page is moving, a finger that lands on it goes on
                     scrolling the page.
-     by keyboard    Tab goes into the site; Escape, from the page, leaves.
+     by keyboard    the frame is left out of the Tab order: inside it Tab
+                    would walk the whole site, the parts cut out of view
+                    included, before it came back to this page. A keyboard
+                    reader has "Open in a tab", just before it, which is
+                    the whole site.
 
    The site is fetched only when the scene is near. Without script, or
    with data saving on, the still picture stays, the bar says it is a
@@ -96,7 +100,7 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
     const onTap = () => set(true);                  // a tap or click that lands before either of those has happened
     const onAway = (e: PointerEvent) => { if (on && !touch && e.pointerType === "mouse" && e.target instanceof Node && !unit.contains(e.target)) set(false); };
     const onKey = (e: KeyboardEvent) => { if (on && e.key === "Escape") set(false); };
-    /* focus going into the frame (Tab, or a click that reached it) takes the window's focus with it */
+    /* a click that reached the frame takes the window's focus with it */
     const onBlur = () => window.setTimeout(() => { if (document.activeElement === frame) set(true); }, 0);
     /* until the site itself has arrived the bar says what is in the window: a picture */
     const onLoad = () => { if (!frame.src) return; loaded = true; host.dataset.frame = on ? "on" : "ready"; say.textContent = LIVE; if (touch) rest(); };
@@ -146,7 +150,7 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
         <div className="frame-view">
           <div className="frame-port">
             {children}
-            <iframe className="frame" title="RaceTix, the live demo site: pick seats and check out" referrerPolicy="strict-origin-when-cross-origin" />
+            <iframe className="frame" title="RaceTix, the live demo site: pick seats and check out" tabIndex={-1} referrerPolicy="strict-origin-when-cross-origin" />
             <div className="frame-cover" aria-hidden />
           </div>
         </div>
