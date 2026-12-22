@@ -6,6 +6,9 @@
 <meta name="color-scheme" content="dark">
 <title>GPU Asteroid Monte Carlo - 3D Demo</title>
 <link rel="icon" href="data:,">
+<!-- PORTFOLIO COPY ONLY: the page that frames this demo says so in the address; marked here, before the first paint,
+     so the framed layout below is the first one drawn. -->
+<script>if (/[?&]framed=1(&|$)/.test(location.search)) document.documentElement.className = 'framed';</script>
 <style>
   :root {
     --bg: #0e0f13; --panel: #15171d; --panel-line: #22252e; --line: #2b2f3a;
@@ -95,6 +98,32 @@
   }
   @media (prefers-reduced-motion: reduce) {
     button, .hint { transition: none; }
+  }
+
+  /* ---- PORTFOLIO COPY ONLY: framed in a wide page (namson.dev/asteroid) ----
+     On its own the demo is one 800 px column, 900 px tall: the view, then its buttons and figures under it, so on a
+     laptop the view and what it reports were never on screen together. Framed and wide, the view takes the left and
+     everything that drives it or reads from it stands beside it, the whole demo in one screen. The side column is
+     as wide as a phone, so it uses the phone rules above (two rows of buttons, figures three and two). */
+  @media (min-width: 900px) {
+    html.framed body { padding: 20px; }
+    html.framed .wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 352px; column-gap: 24px;
+      grid-template-rows: auto auto auto auto 1fr; align-items: start; }
+    html.framed #canvas-container { grid-column: 1; grid-row: 1 / -1; }
+    html.framed .wrap > :not(#canvas-container) { grid-column: 2; }
+    html.framed h1 { font-size: 16px; margin: 2px 0 4px; text-wrap: balance; }
+    html.framed .controls { margin: 12px 0; }
+    html.framed .controls .spacer { display: none; }
+    html.framed .controls .group { width: 100%; flex-wrap: nowrap; }
+    html.framed .samples { flex: 1 1 0; min-width: 0; }
+    html.framed input[type=range] { flex: 1 1 0; min-width: 40px; width: 40px; }
+    html.framed button { padding: 7px 10px; }
+    html.framed button.fixed { min-width: 52px; }
+    html.framed #btn-aim, html.framed #btn-view { flex: 1 1 auto; }
+    html.framed .stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+    html.framed .stat-card { grid-column: span 2; padding: 8px 10px; }
+    html.framed .stat-card.wide { grid-column: span 3; order: 2; }
+    html.framed .info { align-self: end; }
   }
 </style>
 </head>

@@ -691,8 +691,11 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 .p-demo { display: block; min-height: 0; padding-block: 112px; }
 .p-demo-head { display: grid; gap: 16px; margin-bottom: 40px; }
 .p-demo .body { color: var(--panel-ink-2); }
-.demo-frame { border: 1px solid var(--panel-line); border-radius: var(--r); overflow: hidden; background: #111; max-width: 920px; }
-.demo-frame iframe { display: block; width: 100%; height: min(880px, 92svh); border: 0; }
+/* the frame is as wide as the page's column: framed and wide, the demo puts its view on the left and its buttons
+   and figures beside it (public/asteroid/demo.html, the framed rules). The heights here are the demo's own at
+   each width, for the moment before the script in DemoFrame.tsx measures it. */
+.demo-frame { border: 1px solid var(--panel-line); border-radius: var(--r); overflow: hidden; background: #0e0f13; }
+.demo-frame iframe { display: block; width: 100%; height: 640px; border: 0; }
 .p-demo .acts { margin-top: 20px; }
 
 .settings { border-top: 1px solid var(--ink); }
@@ -705,9 +708,10 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
   .p-sec, .p-demo { padding-block: 72px; }
   .sec-wide { margin-bottom: 32px; }
   .tbl-wrap { overflow-x: auto; }
-  .demo-frame iframe { height: 760px; }
+  .demo-frame iframe { height: 940px; }
 }
 @media (max-width: 520px) {
+  .demo-frame iframe { height: 830px; }
   .tbl { font-size: 15px; }
   .tbl th, .tbl td { padding-left: 10px; }
   .settings > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
