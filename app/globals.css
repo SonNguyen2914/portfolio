@@ -380,6 +380,24 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
   .scene-media-frame[data-frame="on"] .frame-out { display: none; }
 }
 html[data-pin="on"] .scene-media-frame { height: 100%; justify-self: stretch; }
+/* THE ASTEROID SCENE'S NAME burns down to asteroids, one for each letter
+   (app/AsteroidTitle.tsx). Live, the words keep their place but are drawn
+   on a canvas over the whole stage; the rocks stand where the letters
+   stood and the name comes back small under them. As the name gives way
+   (--out, from app/scroll.ts) the rocks fly into the simulation, drawn on
+   that canvas; the words round them fade where they stand, and first, so
+   the rocks cross clear sky. */
+.ast-title { position: relative; }
+.ast-title canvas, .ast-name { display: none; }
+.ast-title.live { padding-bottom: calc(clamp(1.375rem, 1rem + 1.3vw, 2.125rem) * 1.2 + 10px); }
+.ast-title.live .ast-words { display: block; color: transparent; -webkit-user-select: none; user-select: none; }
+.ast-title.live canvas { display: block; position: absolute; pointer-events: none; }
+.ast-title.live.armed:not(.play) canvas { visibility: hidden; }
+.ast-title.live .ast-name { display: block; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; font-size: clamp(1.375rem, 1rem + 1.3vw, 2.125rem); line-height: 1.2; letter-spacing: -0.015em; opacity: 0; transition: opacity 420ms ease; }
+.ast-title.live.named .ast-name { opacity: 1; }
+.ast-title.live.armed:not(.play) .ast-name { opacity: 0; transition-duration: 0ms; }
+.ast-name span { opacity: calc(1 - 2.4 * var(--out, 0)); }
+.scene-head:has(.ast-title.live) > :not(.scene-title) { opacity: calc(1 - 2.4 * var(--out, 0)); }
 /* THE ASTEROID SCENE runs the project's simulation on a canvas over the
    still picture (app/AsteroidSim.tsx). It takes the whole width, and the
    whole stage where the stage holds. The words on it are the run's own:

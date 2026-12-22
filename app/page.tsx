@@ -6,6 +6,7 @@ import asteroidShot from "../public/work/asteroid-demo.webp";
 import Footer from "./Footer";
 import AsteroidSim from "./AsteroidSim";
 import RaceTixLive from "./RaceTixLive";
+import AsteroidTitle from "./AsteroidTitle";
 import ScrollEffects from "./ScrollEffects";
 import TrivelaHero from "./trivela-hero/TrivelaHero";
 import TrivelaDots from "./trivela-dots/TrivelaDots";
@@ -101,6 +102,8 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
               <h2 className="scene-title scene-title-logo" id={`${s.id}-name`}><span className="sr">{s.name}</span><RaceTixLogo /></h2>
             ) : s.id === "trivela" ? (
               <h2 className="scene-title scene-title-logo" id={`${s.id}-name`}><span className="sr">{s.name}</span><TrivelaDots /></h2>
+            ) : s.id === "asteroid" ? (
+              <AsteroidTitle id={`${s.id}-name`} name={s.name} />
             ) : (
               <h2 className="scene-title" id={`${s.id}-name`}>{s.name}</h2>
             )}

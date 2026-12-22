@@ -455,11 +455,17 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
   };
   const restart = () => { played = 0; ticked = 0; setRate(1); };
   const gate = () => (!since ? 0 : since === LONG_AGO ? 1 : easeInOut(clamp01((played - dwell) / FADE)));
+  /* a name that carries something over into the picture (the asteroid's rock, which flies to its place in the
+     simulation) is told how far gone it is and sees to its own leaving: `data-carry`, and --out on the head */
+  const carry = !!own?.hasAttribute("data-carry");
   const hand = (p: number) => {
     const g = gate();
     const out = easeInOut(span(p, 0.05, 0.2)) * g;  // the name gives way…
-    head.style.opacity = (1 - out).toFixed(3);
-    head.style.transform = `translate3d(0,${(-32 * out).toFixed(1)}px,0)`;
+    if (carry) head.style.setProperty("--out", out.toFixed(3));
+    else {
+      head.style.opacity = (1 - out).toFixed(3);
+      head.style.transform = `translate3d(0,${(-32 * out).toFixed(1)}px,0)`;
+    }
     const lit = easeInOut(span(p, 0.03, 0.22)) * g; // …as the picture comes up to full
     media.style.opacity = lerp(0.3, 1, lit).toFixed(3);
     media.style.transform = `scale(${lerp(1.06, 1, lit).toFixed(4)})`;
@@ -542,7 +548,7 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
     if (loop) cancelAnimationFrame(loop);
     if (waitLoop) cancelAnimationFrame(waitLoop);
     canvas.remove();
-    head.style.opacity = ""; head.style.transform = "";
+    head.style.opacity = ""; head.style.transform = ""; head.style.removeProperty("--out");
     media.style.opacity = ""; media.style.transform = ""; media.style.filter = "";
   };
 }

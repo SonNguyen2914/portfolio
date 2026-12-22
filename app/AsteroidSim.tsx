@@ -333,6 +333,12 @@ export default function AsteroidSim() {
           if (PS) { tail.moveTo(PX, PY); tail.lineTo(hx[i], hy[i]); }
         }
       }
+      /* the scene's name ends as a field of rocks that fly to these copies (app/AsteroidTitle.tsx): say where they are */
+      if (q < 0.25) {
+        let v = "";
+        for (let m = 0; m < 32; m++) { const i = 1 + Math.floor((m * (R.n - 2)) / 31); if (state[i]) v += `${hx[i].toFixed(0)},${hy[i].toFixed(0)};`; }
+        if (host.dataset.swarm !== v) host.dataset.swarm = v;
+      }
       if (tailA && tailB) {
         ctx.lineWidth = 1;
         ctx.strokeStyle = `rgba(${AMBER},${(0.1 * trail).toFixed(3)})`; ctx.stroke(tailA);
@@ -368,6 +374,8 @@ export default function AsteroidSim() {
       };
       const mx = lerp(R.x[s0], R.x[s0 + 1], fr) / Q, my = lerp(R.y[s0], R.y[s0 + 1], fr) / Q;
       put(mx, my, 0);
+      /* the first of the name's rocks flies to this point (app/AsteroidTitle.tsx): say where it is */
+      if (PS) { const v = `${PX.toFixed(1)},${PY.toFixed(1)}`; if (host.dataset.mark !== v) host.dataset.mark = v; }
       const calm = (1 - sort) * dim;
       if (PS && PX > -20 && PX < W + 20 && PY > -20 && PY < H + 20 && calm > 0.05) {
         ctx.strokeStyle = `rgba(255,255,255,${(0.7 * calm).toFixed(2)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(PX, PY, 7, 0, Math.PI * 2); ctx.stroke();
@@ -500,7 +508,7 @@ export default function AsteroidSim() {
       }, () => alive);
     }, { rootMargin: "150% 0px 150% 0px" });
     io.observe(host);
-    return () => { alive = false; io.disconnect(); ro?.disconnect(); host.removeEventListener("scene-progress", onProgress); if (loop) cancelAnimationFrame(loop); cv.classList.remove("on"); box.hidden = true; delete host.dataset.ready; };
+    return () => { alive = false; io.disconnect(); ro?.disconnect(); host.removeEventListener("scene-progress", onProgress); if (loop) cancelAnimationFrame(loop); cv.classList.remove("on"); box.hidden = true; delete host.dataset.ready; delete host.dataset.mark; delete host.dataset.swarm; };
   }, []);
 
   return (
