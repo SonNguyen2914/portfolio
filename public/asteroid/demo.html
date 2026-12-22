@@ -42,6 +42,9 @@
   .hint.off { opacity: 0; }
   .lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1; color: rgba(126,174,255,0.82);
     text-shadow: 0 1px 3px rgba(0,0,0,0.95); will-change: transform; }
+  /* PORTFOLIO COPY: a label is hidden until the first frame places it (the script sets visibility with the position).
+     While three.js was still coming down, "Earth" and the ring labels sat in a pile in the top-left corner. */
+  .lbl { visibility: hidden; }
   .lbl.ring { font-size: 10px; color: rgba(255,255,255,0.3); }
   .lbl.speed { font: 12px/1 var(--mono); color: rgba(255,255,255,0.82); font-variant-numeric: tabular-nums; }
   .stage-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
