@@ -18,12 +18,12 @@ import { useEffect, useRef } from "react";
    says how many copies it is.
 
    THE PICTURE, IN FOUR PARTS, ALL TAKEN FROM THE SCROLL:
-     1  the whole orbit, seen from above and to one side: the copies are
-        already an arc (Son, 2026-12-13: the half year in which one dot
-        stretches into that arc is not shown), and the view moves in on
-        the Earth;
-     2  the pass: the view rides with the Earth, the 0.05 AU sphere drawn
-        round it, and a copy turns blue the moment it is counted;
+     1  it opens on the Earth (Son, 2026-12-22: the pass is the start, not
+        the whole orbit with the Sun): the view rides with the Earth, the
+        0.05 AU sphere drawn round it, and the copies, already an arc
+        (Son, 2026-12-13: the half year in which one dot stretches into
+        that arc is not shown), come up to it;
+     2  the pass: a copy turns blue the moment it is counted;
      3  the view moves back out and the year runs to its end;
      4  every copy flies to its place in a chart of starting speeds. The
         counted ones land together, which is the thing the picture is
@@ -240,7 +240,7 @@ export default function AsteroidSim() {
     const draw = (q: number) => {
       const R = run; if (!R) return;
       const t = when(q), f = t * (S - 1), s0 = Math.min(S - 2, Math.floor(f)), fr = f - s0;
-      const near = ease(span(q, 0.02, 0.16)) * (1 - ease(span(q, 0.56, 0.72)));   // 0: the whole orbit. 1: on the Earth
+      const near = 1 - ease(span(q, 0.56, 0.72));   // 1: on the Earth, where it starts (Son, 12-22: the pass is the start, not the whole orbit). 0: the whole orbit
       const sort = span(q, 0.75, 0.95), dim = 1 - 0.88 * ease(span(q, 0.71, 0.82));
       const narrow = W < 700;
       const exN = lerp(R.ex[s0], R.ex[s0 + 1], fr), eyN = lerp(R.ey[s0], R.ey[s0 + 1], fr);
