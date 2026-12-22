@@ -82,6 +82,10 @@ main:focus { outline: none; }
 main { background: var(--paper); }
 
 /* ── type ─────────────────────────────────────────────────────────── */
+/* TEXT FOR SCREEN READERS ONLY. Trivela's own style sheet has this class and the hero copied from it uses it
+   ("Open the board (all eleven competitions)"); without the rule here those bracketed words showed on the page. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
 h1, h2, h3 { font-family: var(--serif); color: var(--ink); font-weight: 420; letter-spacing: -0.018em; text-wrap: balance; }
 h1 { font-size: clamp(2.75rem, 5.4vw, 5rem); line-height: 1.02; font-variation-settings: "opsz" 72; }
 h2 { font-size: clamp(2rem, 3.4vw, 3.1rem); line-height: 1.08; font-variation-settings: "opsz" 60; }

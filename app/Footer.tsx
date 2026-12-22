@@ -17,7 +17,8 @@ export default function Footer() {
             </p>
           </div>
           <ul className="foot-list" aria-label="Main projects" data-reveal="children">
-            <li><a href={TRIVELA_URL}><span>Trivela</span><span className="arr" aria-hidden>→</span></a></li>
+            {/* this one leaves the site (Trivela has its own); a screen reader hears so, since "Trivela" in the top bar goes to the section here */}
+            <li><a href={TRIVELA_URL}><span>Trivela<span className="sr-only">, the live site</span></span><span className="arr" aria-hidden>→</span></a></li>
             <li><Link href="/#racetix"><span>RaceTix</span><span className="arr" aria-hidden>→</span></Link></li>
             <li><Link href="/asteroid"><span>Asteroid orbit simulation</span><span className="arr" aria-hidden>→</span></Link></li>
             <li><Link href="/#other"><span>Other projects</span><span className="arr" aria-hidden>→</span></Link></li>
