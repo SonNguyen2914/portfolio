@@ -9,11 +9,12 @@ import { useEffect, useRef } from "react";
    burns away, what is left of it is drawn to its own middle, and there it
    gathers into a rock of its own, which cools. So the name ends as a
    field of asteroids standing where its letters stood, and comes back
-   small under them. Then, as the reader scrolls on, the rocks fly into the
-   simulation behind them: each to one of its copies, the first letter to
-   the measured asteroid itself, and there they become its dots
-   (app/AsteroidSim.tsx says where those are; app/scroll.ts gives how far
-   gone the name is as --out).
+   small under them. Then, as the reader scrolls on, the rocks take off
+   into the simulation behind them, burning: each to one of its copies,
+   the first letter to the measured asteroid itself, and they stay with
+   those copies, flying in the convoy until the chart begins
+   (app/AsteroidSim.tsx says where the copies are; app/scroll.ts gives how
+   far gone the name is as --out).
 
    HOW IT IS DRAWN. One canvas over the whole stage, so a rock can fly
    anywhere on it. The letters keep their own sharp edges: the name is
@@ -275,18 +276,28 @@ export default function AsteroidTitle({ id, name }: { id: string; name: string }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     };
 
-    /* WHERE THE ROCKS FLY TO: copies in the simulation behind the name, and for the first letter the measured
-       asteroid itself. The simulation says where they are (data-swarm, data-mark, in its own canvas's px). */
+    /* WHERE THE ROCKS FLY TO, AND THEN RIDE: copies in the simulation behind the name, the first letter's the
+       measured asteroid itself. The simulation says where each is and where it was four days before (data-swarm,
+       in its own canvas's px), with how much of the rocks to show and how close its view is. */
     const sim = stage.querySelector<HTMLElement>("[data-sim]");
-    let swarm = "", aims: number[] = [];
+    const SW = 32, aims = new Float32Array(SW * 4), there = new Uint8Array(SW);
+    let swarm = "", fade = 1, close = 0;
     const aim = () => {
-      const s = sim?.dataset.swarm ?? "", m = sim?.dataset.mark ?? "";
-      if (s + "|" + m !== swarm) {
-        swarm = s + "|" + m; aims = [];
-        const pts = s.split(";").filter(Boolean).map((p) => p.split(",").map(Number)), first = m ? m.split(",").map(Number) : pts[0];
-        if (first && pts.length) for (let i = 0; i < rocks.length; i++) { const p = i === 0 ? first : pts[(i * 7) % pts.length]; aims.push(p[0], p[1]); }
+      const s = sim?.dataset.swarm ?? "";
+      if (s === swarm) return;
+      swarm = s; there.fill(0);
+      const part = s.split("|");
+      if (part.length < 3) return;
+      fade = Number(part[0]) || 0; close = Number(part[1]) || 0;
+      const pts = part[2].split(";");
+      for (let i = 0; i < SW && i < pts.length; i++) {
+        if (!pts[i]) continue;
+        const p = pts[i].split(",");
+        aims[i * 4] = +p[0]; aims[i * 4 + 1] = +p[1]; aims[i * 4 + 2] = +p[2]; aims[i * 4 + 3] = +p[3]; there[i] = 1;
       }
     };
+    /** which copy a rock rides with: the first letter with the measured asteroid, the rest spread through the others */
+    const mate = (i: number) => (i === 0 ? 0 : 1 + ((i * 7) % (SW - 1)));
 
     const draw = (dt: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
@@ -353,25 +364,45 @@ export default function AsteroidTitle({ id, name }: { id: string; name: string }
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
 
-      /* THE ROCKS. At rest each stands where its letter stood. As the name gives way (--out) each flies to its
-         place in the simulation, one after another, growing small on the way, and is gone as it arrives: the
-         simulation's own dot is there. With no simulation to fly to, they fade where they stand. */
+      /* THE ROCKS. Each stands where its letter stood, still smouldering. As the name gives way (--out) each
+         takes off for its copy in the simulation, one after another, burning harder and trailing flame, growing
+         small on the way; and then it stays with that copy, flying with the rest of them for as long as the
+         simulation shows them (Son, 12-21: with the convoy, not dropped into it). With no simulation to fly to,
+         they fade where they stand. */
       const out = Number(head.style.getPropertyValue("--out")) || 0;
       let ax = 0, ay = 0, aw = 1, ah = 1, to = false;
       if (out > 0) {
         aim();
         const pic = sim?.querySelector<HTMLCanvasElement>("canvas.sim");
-        if (pic && pic.clientWidth && aims.length) { const p = pic.getBoundingClientRect(), c = canvas.getBoundingClientRect(); ax = p.left - c.left; ay = p.top - c.top; aw = p.width / pic.clientWidth; ah = p.height / pic.clientHeight; to = true; }
+        if (pic && pic.clientWidth && swarm) { const p = pic.getBoundingClientRect(), c = canvas.getBoundingClientRect(); ax = p.left - c.left; ay = p.top - c.top; aw = p.width / pic.clientWidth; ah = p.height / pic.clientHeight; to = true; }
       }
+      const ride = Math.max(3.2, 5.2 * Math.max(0.7, k)) * (1 + 0.5 * close);     // a rock's size in the convoy: larger when the view is close
       for (let i = 0; i < rocks.length; i++) {
-        const q = rocks[i], grow = seg(t, q.from, q.to), heat = 1 - eIO(seg(t, q.to - 0.25, q.to - 0.25 + COOL));
+        const q = rocks[i], grow = seg(t, q.from, q.to);
         if (grow <= 0) continue;
+        const ember = 0.3 + 0.1 * Math.sin(clock * 5 + i * 1.7);                     // it never goes cold
+        const cool = Math.max(ember, 1 - eIO(seg(t, q.to - 0.25, q.to - 0.25 + COOL)));
         const show = Math.min(1, grow * 4), r0 = q.r * (0.25 + 0.75 * eOut(grow));
-        if (out <= 0) { rock(q, q.x, q.y, r0, heat, show); continue; }
-        if (!to) { rock(q, q.x, q.y, r0, heat, show * (1 - out)); continue; }
-        const e = eIO(clamp01((out - q.lag * 0.5) / (1 - q.lag * 0.5))), X = ax + aims[i * 2] * aw, Y = ay + aims[i * 2 + 1] * ah;
+        if (out <= 0 || !to) {
+          rock(q, q.x, q.y, r0, cool, show * (to || out <= 0 ? 1 : 1 - out));
+          if (out <= 0 && grow >= 1 && Math.random() < dt * 2.2) add(0, q.x + (Math.random() - 0.5) * r0, q.y - r0 * 0.4, -(14 + 30 * Math.random()) * k, -(30 + 40 * Math.random()) * k, 0.35 + 0.3 * Math.random(), (1.6 + 2 * Math.random()) * Math.max(0.6, k), 0);
+          continue;
+        }
+        let m = mate(i);
+        for (let tries = 0; tries < SW && !there[m]; tries++) m = (m + 1) % SW;       // its own copy is off the picture: the next one that is on it
+        if (!there[m]) continue;
+        const e = eIO(clamp01((out - q.lag * 0.5) / (1 - q.lag * 0.5))), X = ax + aims[m * 4] * aw, Y = ay + aims[m * 4 + 1] * ah;
         const dx = X - q.x, dy = Y - q.y, d = Math.hypot(dx, dy) || 1, bend = Math.sin(Math.PI * e) * q.bend * Math.min(70, d * 0.18);
-        rock(q, q.x + dx * e - (dy / d) * bend, q.y + dy * e + (dx / d) * bend, lerp(r0, 1.6, Math.pow(e, 0.75)), heat, show * (1 - seg(e, 0.88, 1)));
+        const x = q.x + dx * e - (dy / d) * bend, y = q.y + dy * e + (dx / d) * bend, r = lerp(r0, ride * (0.8 + 0.4 * (q.sx - 1) / 0.22), Math.pow(e, 0.75));
+        const a = show * (e < 1 ? 1 : fade), heat = lerp(cool, 0.78 + 0.12 * Math.sin(clock * 9 + i), Math.min(1, e * 3));
+        // its flame: behind it. In flight, back along the way it has come; in the convoy, back along the copy's own path
+        let bx = -dx / d, by = -dy / d;
+        if (e >= 1) { const wx = ax + aims[m * 4 + 2] * aw - X, wy = ay + aims[m * 4 + 3] * ah - Y, wl = Math.hypot(wx, wy); if (wl > 0.5) { bx = wx / wl; by = wy / wl; } }
+        if (a > 0.05 && Math.random() < dt * (e >= 1 ? 26 : 40)) {
+          const sp = (40 + 70 * Math.random()) * Math.max(0.6, k), j = (Math.random() - 0.5) * 0.7;
+          add(0, x + bx * r * 0.6, y + by * r * 0.6, (bx - by * j) * sp, (by + bx * j) * sp + 60 * k * 0.3, 0.22 + 0.3 * Math.random(), Math.max(1.4, r * (0.5 + 0.5 * Math.random())), 0);
+        }
+        rock(q, x, y, r, heat, a);
       }
     };
 

@@ -333,10 +333,21 @@ export default function AsteroidSim() {
           if (PS) { tail.moveTo(PX, PY); tail.lineTo(hx[i], hy[i]); }
         }
       }
-      /* the scene's name ends as a field of rocks that fly to these copies (app/AsteroidTitle.tsx): say where they are */
-      if (q < 0.25) {
-        let v = "";
-        for (let m = 0; m < 32; m++) { const i = 1 + Math.floor((m * (R.n - 2)) / 31); if (state[i]) v += `${hx[i].toFixed(0)},${hy[i].toFixed(0)};`; }
+      /* THE NAME'S ROCKS RIDE WITH THESE COPIES (app/AsteroidTitle.tsx): the measured asteroid first, then 31
+         copies spread through the run. For each: where it is, and where it was four days ago (as the Earth sees
+         it once the view rides with the Earth), so a rock knows which way it is flying. Before them: how much of
+         the rocks should show (they go as the chart begins) and how close the view is. */
+      {
+        let v = `${(1 - ease(span(q, 0.7, 0.77))).toFixed(2)}|${near.toFixed(2)}|`;
+        const rel = near > 0.3;
+        for (let m = 0; m < 32; m++) {
+          const i = m === 0 ? 0 : 1 + Math.floor(((m - 1) * (R.n - 2)) / 30), o = i * S + s0, w = i * S + wake;
+          put(lerp(R.x[o], R.x[o + 1], fr) / Q, lerp(R.y[o], R.y[o + 1], fr) / Q, lerp(R.z[o], R.z[o + 1], fr) / Q);
+          if (!PS || PX < -40 || PX > W + 40 || PY < -40 || PY > H + 40) { v += ";"; continue; }
+          const x = PX, y = PY;
+          if (rel) put(exN + R.x[w] / Q - wex, eyN + R.y[w] / Q - wey, R.z[w] / Q); else put(R.x[w] / Q, R.y[w] / Q, R.z[w] / Q);
+          v += `${x.toFixed(0)},${y.toFixed(0)},${(PS ? PX : x).toFixed(0)},${(PS ? PY : y).toFixed(0)};`;
+        }
         if (host.dataset.swarm !== v) host.dataset.swarm = v;
       }
       if (tailA && tailB) {
@@ -374,8 +385,6 @@ export default function AsteroidSim() {
       };
       const mx = lerp(R.x[s0], R.x[s0 + 1], fr) / Q, my = lerp(R.y[s0], R.y[s0 + 1], fr) / Q;
       put(mx, my, 0);
-      /* the first of the name's rocks flies to this point (app/AsteroidTitle.tsx): say where it is */
-      if (PS) { const v = `${PX.toFixed(1)},${PY.toFixed(1)}`; if (host.dataset.mark !== v) host.dataset.mark = v; }
       const calm = (1 - sort) * dim;
       if (PS && PX > -20 && PX < W + 20 && PY > -20 && PY < H + 20 && calm > 0.05) {
         ctx.strokeStyle = `rgba(255,255,255,${(0.7 * calm).toFixed(2)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(PX, PY, 7, 0, Math.PI * 2); ctx.stroke();
@@ -508,7 +517,7 @@ export default function AsteroidSim() {
       }, () => alive);
     }, { rootMargin: "150% 0px 150% 0px" });
     io.observe(host);
-    return () => { alive = false; io.disconnect(); ro?.disconnect(); host.removeEventListener("scene-progress", onProgress); if (loop) cancelAnimationFrame(loop); cv.classList.remove("on"); box.hidden = true; delete host.dataset.ready; delete host.dataset.mark; delete host.dataset.swarm; };
+    return () => { alive = false; io.disconnect(); ro?.disconnect(); host.removeEventListener("scene-progress", onProgress); if (loop) cancelAnimationFrame(loop); cv.classList.remove("on"); box.hidden = true; delete host.dataset.ready; delete host.dataset.swarm; };
   }, []);
 
   return (
