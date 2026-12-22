@@ -118,7 +118,7 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
           ) : s.id === "racetix" ? (
             /* RaceTix: the site itself in a frame, live, handed to the reader when they ask for it */
             <div className="scene-media scene-media-frame">
-              <Image src={SHOTS.racetix} alt={s.alt} sizes="100vw" />
+              <Image src={SHOTS.racetix} alt={s.alt} sizes="(max-width: 699px) 140vw, 100vw" />
               <RaceTixLive />
             </div>
           ) : s.frames ? (

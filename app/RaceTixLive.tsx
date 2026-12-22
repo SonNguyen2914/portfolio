@@ -16,13 +16,21 @@ import { useEffect, useRef } from "react";
    too, but only while the keyboard is on this page and not in the frame:
    a frame from another site keeps its own key presses.)
 
+   WHAT IS SHOWN FIRST IS THE PICTURE, NOT THE SITE (Son, 2026-12-22, of the
+   live map while its box office was down: "it looked so bad"). The site
+   draws every section grey when its server is offline, and nothing here
+   can tell whether it is. So until the reader takes it, the scene shows
+   the picture of a sale in progress, with its price colours, and the
+   strip says it is a picture. The site loads behind it and is what the
+   reader gets the moment they take it.
+
    The site is fetched only when the scene is near. Without script, or
    with data saving on, the still picture stays, the strip says it is a
    picture, and the links lead to the site. */
 
 export const RACETIX_SITE = "https://cs4310.namson.dev";
 
-const STILL = "A picture of the site";
+const STILL = "A picture of the sale";
 
 /* ONLY THE SEAT MAP. The site is drawn at a fixed size of its own and
    cut down to its map panel (.mapbox on the site), scaled to fill the
@@ -33,7 +41,6 @@ const STILL = "A picture of the site";
    here. If the site's layout moves, these numbers move with it. */
 type View = { w: number; h: number; box: [number, number, number, number] };   // the site's window, and its map panel in it (x, y, width, height)
 const WIDE: View = { w: 1280, h: 1100, box: [20, 320, 884, 616] };
-const BAND = [10, 548];                                                       // on a phone, the part of the wide panel that is shown: from this far down it, this tall (the bowl, without the legend under it)
 const NARROW: View = { w: 430, h: 932, box: [16, 437, 398, 340] };            // the site's phone layout, where the map is its own width
 
 export default function RaceTixLive() {
@@ -47,7 +54,7 @@ export default function RaceTixLive() {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
 
-    let on = false, top0 = 0, wait = 0, swap = 0;
+    let on = false, top0 = 0, wait = 0;
     const fit = () => {
       /* room is kept under the map for the button that hands it over, so the button never sits on a seat */
       const top = bar.offsetHeight, cw = host.clientWidth, ch = host.clientHeight - top - 76;
@@ -56,21 +63,10 @@ export default function RaceTixLive() {
       if (cw >= 700) {                                // a wide screen: the whole map panel, as large as fits
         k = Math.min(cw / cut[2], ch / cut[3]);
         x = (cw - cut[2] * k) / 2; y = top + 8 + (ch - cut[3] * k) / 2;
-      } else if (on) {                                // a phone, in use: the site's own phone layout, its whole map
+      } else {                                        // a phone: the site's own phone layout, its whole map
         v = NARROW; cut = NARROW.box;
         k = Math.min(cw / cut[2], ch / cut[3]);
         x = (cw - cut[2] * k) / 2; y = top + 8 + (ch - cut[3] * k) / 2;
-      } else {
-        /* A PHONE, LOOKING. The whole map is as wide as the screen and under
-           half as tall, its section numbers too small to read. So it is
-           shown closer, from the site's wide layout: a band the height of
-           the space, the stage in the middle and the sections round it,
-           running off both sides. The legend and the zoom buttons are
-           outside the band. Never smaller than the site draws it. */
-        cut = [WIDE.box[0], WIDE.box[1] + BAND[0], WIDE.box[2], BAND[1]]; round = 0;
-        k = Math.max(ch / cut[3], 1);
-        x = (cw - cut[2] * k) / 2; y = top;
-        cut[3] = Math.min(cut[3], ch / k);            // a short screen shows the band from its top, as far as the space goes
       }
       const [bx, by, bw, bh] = cut;
       frame.style.width = `${v.w}px`;
@@ -89,11 +85,9 @@ export default function RaceTixLive() {
       cover.hidden = on;
       use.textContent = on ? "Back to the page" : "Use it here";
       use.setAttribute("aria-pressed", String(on));
-      say.textContent = on ? "The live site, in use" : "The live site";
+      say.textContent = on ? "The live site, in use" : STILL;
       top0 = host.getBoundingClientRect().top;
-      /* a phone's frame changes the site's layout as it is handed over or back: it goes dark over the change */
-      if (host.clientWidth < 700) { host.classList.add("swapping"); window.clearTimeout(swap); swap = window.setTimeout(() => { fit(); host.classList.remove("swapping"); }, 200); }
-      else fit();
+      fit();
       if (focus) (on ? frame : use).focus({ preventScroll: true });
     };
     // handed back when it has been scrolled away, or the scene has dimmed it again behind its name
@@ -110,7 +104,7 @@ export default function RaceTixLive() {
     const toggle = () => set(!on, true);
     const take = () => set(true, true);
     /* until the site itself has arrived the strip says what is under it: a picture */
-    const onLoad = () => { if (!frame.src) return; host.dataset.frame = on ? "on" : "ready"; cover.hidden = on; use.hidden = false; say.textContent = on ? "The live site, in use" : "The live site"; };
+    const onLoad = () => { if (!frame.src) return; host.dataset.frame = on ? "on" : "ready"; cover.hidden = on; use.hidden = false; say.textContent = on ? "The live site, in use" : STILL; };
 
     frame.addEventListener("load", onLoad);
     use.addEventListener("click", toggle);
@@ -127,7 +121,6 @@ export default function RaceTixLive() {
     return () => {
       io.disconnect();
       sized.disconnect();
-      window.clearTimeout(swap); host.classList.remove("swapping");
       frame.style.width = frame.style.height = frame.style.clipPath = frame.style.transform = "";
       if (wait) cancelAnimationFrame(wait);
       frame.removeEventListener("load", onLoad);

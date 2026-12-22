@@ -348,10 +348,12 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
    the still picture. The frame is looked at, not touched, until the reader
    takes it: a page that scrolls must not stop on a map that zooms. */
 .scene-media-frame { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); width: 100% !important; aspect-ratio: auto !important; height: min(86svh, 780px); background: var(--stage); border-block: 1px solid rgba(255, 255, 255, 0.09); overflow: hidden; }
-.scene-media-frame img { grid-area: 2 / 1; min-height: 0; object-position: 50% 0; }
-/* once the site has come, the picture under it goes: only the map shows */
-.scene-media-frame img { transition: opacity 320ms ease; }
-.scene-media-frame[data-frame] img { opacity: 0; }
+/* THE PICTURE OF THE SALE is what the scene shows until the reader takes the site: whole on a wide screen, with
+   room under it for the button; on a phone, its seat map alone at the screen's width (the map is the left 72% of
+   the picture), in the middle of the space, the button under it. Taken, it gives way to the site. */
+.scene-media-frame { container-type: size; }
+.scene-media-frame img { grid-area: 2 / 1; min-height: 0; align-self: start; height: calc(100% - 76px); padding: 14px var(--gut) 0; object-fit: contain; object-position: 50% 50%; transition: opacity 320ms ease; }
+.scene-media-frame[data-frame="on"] img { opacity: 0; }
 .frame-strip { grid-area: 1 / 1; position: relative; z-index: 3; min-width: 0; display: flex; align-items: center; gap: 8px 20px; min-height: 48px; padding: 0 var(--gut); background: #121318; border-bottom: 1px solid rgba(255, 255, 255, 0.09); color: var(--panel-ink-2); font-size: 0.875rem; }
 .frame-where { display: flex; align-items: baseline; gap: 12px; min-width: 0; margin-right: auto; white-space: nowrap; overflow: hidden; }
 .frame-say { color: var(--panel-ink); }
@@ -360,9 +362,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .frame-use[hidden] { display: none; }
 .frame-out { color: var(--panel-ink-2); }
 .frame { grid-area: 1 / 1 / -1 / -1; position: absolute; top: 0; left: 0; z-index: 1; transform-origin: 0 0; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity 320ms ease; color-scheme: dark; }
-.scene-media-frame[data-frame] .frame { opacity: 1; }
-/* a phone's frame goes dark while the site inside changes layout (RaceTixLive.tsx) */
-.scene-media-frame.swapping .frame { opacity: 0; transition-duration: 180ms; }
+.scene-media-frame[data-frame="on"] .frame { opacity: 1; }
 .scene-media-frame[data-frame="on"] .frame { pointer-events: auto; }
 .scene-media-frame[data-frame="on"] { outline: 2px solid var(--panel-accent); outline-offset: -2px; }
 .frame-cover { grid-area: 2 / 1; z-index: 2; display: grid; place-items: end center; padding: 0 0 28px; border: 0; background: none; font: inherit; color: var(--panel-ink); cursor: pointer; }
@@ -378,6 +378,11 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
   .frame-url { display: none; }
   .frame-strip { gap: 8px 14px; }
   .scene-media-frame[data-frame="on"] .frame-out { display: none; }
+  .scene-media-frame img { justify-self: start; align-self: center; width: 138.5%; max-width: none; height: auto; padding: 0; margin-bottom: 76px; object-fit: fill; }
+  /* the button sits just under the map, not at the foot of the screen (cq units: the frame's own size) */
+  @supports (height: 1cqh) {
+    .frame-cover { place-items: start center; padding: calc((100cqh - 48px - 76px) / 2 + 34.4cqw + 18px) 0 0; }
+  }
 }
 html[data-pin="on"] .scene-media-frame { height: 100%; justify-self: stretch; }
 /* THE ASTEROID SCENE'S NAME burns down to asteroids, one for each letter
