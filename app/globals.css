@@ -705,8 +705,19 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 .sw-1 { background: var(--series-1); }
 .sw-2 { background: var(--series-2); }
-.chart-box { position: relative; }
+.chart-box { position: relative; container-type: inline-size; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* each chart is drawn twice (SpeedupChart.tsx, SeatmapChart.tsx): a narrow drawing for a box under 520 px, so a
+   phone gets figures at 11 to 13 px, where the wide drawing shrunk to fit put them at 7 */
+.chart svg.narrow { display: none; }
+.chart svg.narrow .tick { font-size: 12px; }
+.chart svg.narrow .val { font-size: 13px; }
+@container (max-width: 519px) {
+  .chart svg.wide { display: none; }
+  .chart svg.narrow { display: block; }
+  /* and the hover box stays inside the chart, where at the first and last pair it ran off the screen's edge */
+  .chart-box .tip { left: clamp(96px, var(--tn), calc(100% - 96px)); }
+}
 .chart .grid { stroke: var(--line); stroke-width: 1; }
 .chart .axis { stroke: var(--line-2); stroke-width: 1; }
 .chart .tick { font-family: var(--mono); font-size: 13px; fill: var(--ink-3); }
@@ -725,7 +736,7 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 .chart rect:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .chart-x { text-align: center; }
 .tip {
-  position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; z-index: 2;
+  position: absolute; top: 0; left: var(--tw); transform: translateX(-50%); pointer-events: none; z-index: 2;
   display: grid; gap: 4px; padding: 10px 12px; min-width: 190px;
   background: var(--ink); color: var(--paper); border-radius: 8px; font-size: 14px; line-height: 1.4;
 }
