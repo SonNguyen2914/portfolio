@@ -145,7 +145,7 @@ export default function RaceTix() {
               <div className="p-copy" data-reveal="children">
                 <p className="body">
                   The on-sale rush: 50,000 buyers over 128 connections, each after up to eight
-                  random seats. As the load comes, even the broken build sells exactly 5,000.
+                  random seats. With natural timing, even the broken build sells exactly 5,000.
                   Widen the gap between a seat&rsquo;s check and its sale and it issues 5,025
                   tickets for 5,000 seats, in 5 of 5 runs.
                 </p>
@@ -179,7 +179,7 @@ export default function RaceTix() {
               <div className="p-copy" data-reveal="children">
                 <p className="body">
                   Every fixed build was run against every test that applies to it, {STRESS.runs} times
-                  each on a fresh server, as the load comes and again with the race window widened:
+                  each on a fresh server, with natural timing and again with the race window widened:
                   {" "}{STRESS.pairs} pairings, {STRESS.failed} failed runs.
                 </p>
                 <p className="body">

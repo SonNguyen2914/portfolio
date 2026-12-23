@@ -40,12 +40,12 @@ export const SEATMAP = [
 
 /** Table 5: the assignment's scenario. 5,000 seats, 50,000 buyers over
  *  128 connections, up to 8 random seats a buyer; five runs of each.
- *  "natural" is the load as it comes; "window" widens the gap between a
+ *  "natural" is the load with nothing added to its timing (the project's own word, kept); "window" widens the gap between a
  *  seat's check and its sale so the race shows every time. */
 export const RUSH = [
-  { setting: "As it comes", build: "Broken", time: "0.620 s", tickets: "5,000", oversold: "0 of 5" },
-  { setting: "As it comes", build: "Mutex", time: "0.643 s", tickets: "5,000", oversold: "0 of 5" },
-  { setting: "As it comes", build: "Compare-and-swap", time: "0.615 s", tickets: "5,000", oversold: "0 of 5" },
+  { setting: "Natural timing", build: "Broken", time: "0.620 s", tickets: "5,000", oversold: "0 of 5" },
+  { setting: "Natural timing", build: "Mutex", time: "0.643 s", tickets: "5,000", oversold: "0 of 5" },
+  { setting: "Natural timing", build: "Compare-and-swap", time: "0.615 s", tickets: "5,000", oversold: "0 of 5" },
   { setting: "Race window widened", build: "Broken", time: "0.633 s", tickets: "5,025", oversold: "5 of 5" },
   { setting: "Race window widened", build: "Mutex", time: "1.738 s", tickets: "5,000", oversold: "0 of 5" },
   { setting: "Race window widened", build: "Compare-and-swap", time: "0.623 s", tickets: "5,000", oversold: "0 of 5" },
