@@ -531,6 +531,8 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 .foot-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-top: 64px; }
 .foot-end .link { font-size: 15px; }
 @media (hover: hover) and (pointer: fine) { .foot-list a:hover .arr { transform: translateX(3px); transition-duration: 160ms; } }
+/* "Back to the top": its arrow points up, so it moves up (the shared rule slid it sideways) */
+@media (hover: hover) and (pointer: fine) { .foot-end .link:hover .arr { transform: translateY(-3px); } }
 
 /* ── narrower screens ─────────────────────────────────────────────── */
 @media (max-width: 999px) {
