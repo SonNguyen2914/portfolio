@@ -679,14 +679,27 @@ export function startScrollEffects(): () => void {
      kept place, and settle() above takes it to the link's target. */
   const root = document.documentElement;
   const KEY = `place:${location.pathname}`;
+  /* THE LINK LEFT BY KEYBOARD. A reader who pressed Enter on a link and comes Back has the page where it was but
+     the focus on nothing: their next Tab went to the first link after the address's #link (the page leaving their
+     place by 2,500 px) or to the top bar (the walk starting again), measured 12-23. So that link is noted with the
+     place, and the focus goes back to it on the return. Not for a pointer: a clicked link should not come back
+     wearing a focus ring. */
+  let leftBy: { href: string; i: number } | null = null;
   const keep = () => {
-    try { sessionStorage.setItem(KEY, JSON.stringify({ y: Math.round(window.scrollY), pin: root.dataset.pin === "on", w: window.innerWidth })); } catch { /* storage off: the browser's own guess stands */ }
+    try { sessionStorage.setItem(KEY, JSON.stringify({ y: Math.round(window.scrollY), pin: root.dataset.pin === "on", w: window.innerWidth, f: leftBy })); } catch { /* storage off: the browser's own guess stands */ }
   };
+  const sameHref = (href: string) => all(`a[href="${href.replace(/["\\]/g, "\\$&")}"]`);
   const hidden = () => { if (document.visibilityState === "hidden") keep(); };
   window.addEventListener("pagehide", keep);
   /* and just before any link is followed: a move to another page of this site unloads nothing, so pagehide never comes */
-  const enter = (e: KeyboardEvent) => { if (e.key === "Enter") keep(); };
-  window.addEventListener("pointerdown", keep, true);
+  const enter = (e: KeyboardEvent) => {
+    if (e.key !== "Enter") return;
+    const a = document.activeElement?.closest<HTMLElement>("a[href]"), href = a?.getAttribute("href");
+    leftBy = a && href ? { href, i: sameHref(href).indexOf(a) } : null;
+    keep();
+  };
+  const byPointer = () => { leftBy = null; keep(); };
+  window.addEventListener("pointerdown", byPointer, true);
   window.addEventListener("keydown", enter, true);
   document.addEventListener("visibilitychange", hidden);
   const kind = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
@@ -695,7 +708,7 @@ export function startScrollEffects(): () => void {
      page of the site, which starts these effects afresh without a load */
   const returning = firstStart ? kind === "back_forward" || kind === "reload" : performance.now() - lastPop < 1500;
   if (returning) {
-    let was: { y: number; pin: boolean; w: number } | null = null;
+    let was: { y: number; pin: boolean; w: number; f?: { href: string; i: number } | null } | null = null;
     try { was = JSON.parse(sessionStorage.getItem(KEY) ?? "null"); } catch { /* not ours, or storage off */ }
     if (was && was.y >= 0 && was.w === window.innerWidth && was.pin === (root.dataset.pin === "on")) {   // the top counts: with a #link in the address, "at the top" is a place to come back to as well
       const y = was.y;
@@ -703,7 +716,13 @@ export function startScrollEffects(): () => void {
          ends #work for the rest of the visit, and a reload then threw them back up to that section, seven
          thousand pixels from where they were reading (measured 12-23). The kept place is the later word. */
       placed = true;
-      const put = () => { if (!touched && Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: "instant" }); };
+      const f = was.f;
+      const put = () => {
+        if (touched) return;
+        if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: "instant" });
+        /* the focus too, each time, while it is on nothing: Chromium drops it once more after the first try */
+        if (f && (document.activeElement === document.body || !document.activeElement)) sameHref(f.href)[f.i]?.focus({ preventScroll: true });
+      };
       put();
       requestAnimationFrame(put);
       back.push(window.setTimeout(put, 250), window.setTimeout(put, 900));   // again once late pictures and type have settled the lines
@@ -741,7 +760,7 @@ export function startScrollEffects(): () => void {
     window.clearTimeout(later);
     back.forEach((t) => window.clearTimeout(t));
     window.removeEventListener("pagehide", keep);
-    window.removeEventListener("pointerdown", keep, true);
+    window.removeEventListener("pointerdown", byPointer, true);
     window.removeEventListener("keydown", enter, true);
     document.removeEventListener("visibilitychange", hidden);
     stop();
