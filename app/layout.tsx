@@ -1,10 +1,25 @@
 import type { Metadata, Viewport } from "next";
-// Fonts are bundled npm files (geist, fontsource): no request to a font
-// host at build time or in the browser.
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+// Fonts are files in this repository (app/fonts, public/fonts), cut from the
+// geist and fontsource packages' files: no request to a font host at build
+// time or in the browser.
 import localFont from "next/font/local";
 import "./globals.css";
+
+/* THE TEXT FACE AND THE MONO, Geist and Geist Mono, loaded as the `geist`
+   package loads them (same options, same CSS variable names) but from files
+   cut to what the pages use (12-23): the weight axis 100-900 down to 400-600
+   (text here is set at 400, 500 and 600), and the alphabets this site never
+   sets left out (Cyrillic, box-drawing and a few symbol blocks; Latin with
+   its accents, Greek, arrows, maths and punctuation all kept, with every
+   OpenType feature). 69 KB + 71 KB became 39 KB + 38 KB. The measures the
+   stand-in font is cut to (ascent, descent, average width) are unchanged.
+   A weight outside 400-600 would be drawn in a false bold or false light:
+   run fontuse.mjs after a type change and widen the cut first. */
+const GeistSans = localFont({ src: "./fonts/geist-latin-400-600.woff2", variable: "--font-geist-sans", weight: "400 600" });
+const GeistMono = localFont({
+  src: "./fonts/geist-mono-latin-400-600.woff2", variable: "--font-geist-mono", weight: "400 600", adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Roboto Mono", "Menlo", "Monaco", "Liberation Mono", "DejaVu Sans Mono", "Courier New", "monospace"],
+});
 
 /* THE SERIF OF EVERY HEADING, loaded the way the two Geist faces are: fetched
    with the page (a preload) and given a stand-in cut to its measure. As a
