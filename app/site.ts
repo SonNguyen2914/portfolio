@@ -126,6 +126,7 @@ export const SCENES: Scene[] = [
     note: "RaceTix is a demo: no real tickets are sold, and it is not affiliated with any venue or artist.",
     links: [
       { label: "Open RaceTix", href: "https://cs4310.namson.dev" },
+      { label: "See the results", href: "/racetix" },
       { label: "Read the code", href: "https://github.com/SonNguyen2914/cs4310-ticketing" },
     ],
     frames: 0, ratio: 2, stage: "#0c0d10",   // no recording: the scene shows the site itself in a card (app/RaceTixLive.tsx) and does not hold the screen (data-flow on its track, app/page.tsx)
