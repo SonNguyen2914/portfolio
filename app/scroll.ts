@@ -650,8 +650,9 @@ export function startScrollEffects(): () => void {
   const mark = () => { touched = true; };
   const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
   inputs.forEach((ev) => window.addEventListener(ev, mark, { once: true, passive: true }));
+  let placed = false;   // the reader was put back where they had been (COMING BACK TO THE PAGE, below): the #link is then old news
   const settle = () => {
-    if (touched || location.hash.length < 2) return;
+    if (touched || placed || location.hash.length < 2) return;
     let target: HTMLElement | null = null;
     try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* a malformed address */ }
     if (target && Math.abs(target.getBoundingClientRect().top - BAR) > 1) target.scrollIntoView();
@@ -665,7 +666,8 @@ export function startScrollEffects(): () => void {
      they had left (measured 12-23). So the page keeps its own note of where the reader was when they left, and
      on such a load puts them back once the stages are set up. Only on the document's first start (a later start
      is a move inside the site, to a page opened afresh), only at the same width and the same hold, and never
-     once the reader has touched the page. */
+     once the reader has touched the page. A fresh visit to an address with a #link is not this: it has no
+     kept place, and settle() above takes it to the link's target. */
   const root = document.documentElement;
   const KEY = `place:${location.pathname}`;
   const keep = () => {
@@ -676,11 +678,15 @@ export function startScrollEffects(): () => void {
   document.addEventListener("visibilitychange", hidden);
   const kind = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
   const back: number[] = [];
-  if (firstStart && (kind === "back_forward" || kind === "reload") && location.hash.length < 2) {
+  if (firstStart && (kind === "back_forward" || kind === "reload")) {
     let was: { y: number; pin: boolean; w: number } | null = null;
     try { was = JSON.parse(sessionStorage.getItem(KEY) ?? "null"); } catch { /* not ours, or storage off */ }
-    if (was && was.y > 0 && was.w === window.innerWidth && was.pin === (root.dataset.pin === "on")) {
+    if (was && was.y >= 0 && was.w === window.innerWidth && was.pin === (root.dataset.pin === "on")) {   // the top counts: with a #link in the address, "at the top" is a place to come back to as well
       const y = was.y;
+      /* A #link in the address does not stop this: once the reader has used the top bar's "Projects" the address
+         ends #work for the rest of the visit, and a reload then threw them back up to that section, seven
+         thousand pixels from where they were reading (measured 12-23). The kept place is the later word. */
+      placed = true;
       const put = () => { if (!touched && Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: "instant" }); };
       put();
       requestAnimationFrame(put);
