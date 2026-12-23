@@ -68,7 +68,10 @@ export const viewport: Viewport = { themeColor: "#f3f6f1", colorScheme: "light" 
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${Newsreader.variable}`}>
+    /* data-scroll-behavior: the page scrolls smoothly to a #link (globals.css), and this tells Next to jump, not glide,
+       when it opens another page at its top. Without it the glide ran the length of the page left behind, and iPhone
+       Safari gave up part-way: the footer's link to /asteroid opened that page near its foot (12-23). */
+    <html lang="en" data-scroll-behavior="smooth" className={`${GeistSans.variable} ${GeistMono.variable} ${Newsreader.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to the content</a>
         {children}
