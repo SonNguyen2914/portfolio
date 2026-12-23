@@ -664,6 +664,9 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 @media (forced-colors: active) {
   .link { text-decoration: underline; }
   .thumb, .shot { border-color: CanvasText; }
+  /* Trivela's first screen is a picture of the product, drawn in its own colours on its own dark ground: left as it is
+     (with the colours replaced its dots, which are the picture, were gone) */
+  .scene-media-live { forced-color-adjust: none; }
 }
 
 /* ══ PROJECT PAGES (/asteroid) ═══════════════════════════════════════ */
@@ -749,6 +752,16 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 @keyframes pair-in { from { opacity: 0; transform: translateY(10px); } }
 .chart rect:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .chart-x { text-align: center; }
+/* WHERE A SYSTEM REPLACES THE COLOURS (after the chart's own rules, which these must outrank): a chart keeps its two
+   series colours, in its bars and in the legend's marks (a background is otherwise replaced, and the marks went
+   blank); its figures and rules take the system's ink, where the page's own ink is dark on a dark theme */
+@media (forced-colors: active) {
+  .sw { forced-color-adjust: none; }
+  .chart .tick, .chart .val { fill: CanvasText; }
+  .chart .grid { stroke: CanvasText; stroke-opacity: 0.22; }   /* not GrayText: a contrast theme's grey is a loud green or red */
+  .chart .axis { stroke: CanvasText; }
+  .tip { border: 1px solid CanvasText; }
+}
 .tip {
   position: absolute; top: 0; left: clamp(96px, var(--tw), calc(100% - 96px)); transform: translateX(-50%); pointer-events: none; z-index: 2;
   display: grid; gap: 4px; padding: 10px 12px; min-width: 190px;
