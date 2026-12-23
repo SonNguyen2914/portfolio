@@ -367,6 +367,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
    air) left a seat map under 200 px tall. There the map alone has to fit the screen under the bar: the strip above
    it scrolls away. */
 @media (max-height: 520px) and (orientation: landscape) {
+  .frame-url { display: none; }   /* the card is narrow there: the address squeezed "Opening the live site" out of its strip */
   @supports (height: 1cqw) { .frame-unit { width: min(100cqw - 2 * var(--gut), 1180px, (100svh - 81px - 2 * var(--pad)) * var(--mw) / var(--mh) + 2 * var(--pad)); } }
 }
 .frame-card { border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 16px; overflow: hidden; background: #121318; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7); transition: border-color 200ms ease, box-shadow 200ms ease; }
@@ -408,6 +409,12 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
   @supports (height: 1cqw) { .frame-unit { width: min(100cqw - 24px, (100svh - 170px - 2 * var(--pad)) * var(--mw) / var(--mh) + 2 * var(--pad)); } }
   .frame-strip { gap: 8px 14px; padding: 0 14px; }
   .frame-url { display: none; }
+}
+/* a small phone on its side (under 700 wide, but short): the wide cut after all, sized to the screen's height
+   (app/RaceTixLive.tsx picks the same cut by the same test) */
+@media (max-width: 699px) and (max-height: 520px) and (orientation: landscape) {
+  .scene-media-frame { --mw: 1240; --mh: 726; }
+  @supports (height: 1cqw) { .frame-unit { width: min(100cqw - 24px, (100svh - 81px - 2 * var(--pad)) * var(--mw) / var(--mh) + 2 * var(--pad)); } }
 }
 /* THE ASTEROID SCENE'S NAME burns down to asteroids, one for each letter
    (app/AsteroidTitle.tsx). Live, the words keep their place but are drawn

@@ -72,7 +72,10 @@ export default function RaceTixLive({ children }: { children?: React.ReactNode }
     const fit = () => {
       const pw = port.clientWidth;
       if (pw < 1) return;
-      const v = host.clientWidth < 700 ? NARROW : WIDE, [bx, by, bw] = v.box, k = pw / bw;
+      /* a phone on its side is short, not narrow: the tall phone cut made a sliver of a card there (146 px wide on a
+         640x360 screen), so it gets the wide cut, as a tablet does (globals.css has the matching rule) */
+      const lying = window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+      const v = host.clientWidth < 700 && !lying ? NARROW : WIDE, [bx, by, bw] = v.box, k = pw / bw;
       frame.style.width = `${v.w}px`;
       frame.style.height = `${v.h}px`;
       frame.style.transform = `translate3d(${(-bx * k).toFixed(1)}px, ${(-by * k).toFixed(1)}px, 0) scale(${k.toFixed(4)})`;
