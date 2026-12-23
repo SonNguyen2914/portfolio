@@ -571,6 +571,7 @@ function playOnArrival(): () => void {
   const offs = all("[data-play]").map((el) => {
     el.classList.add("armed");
     let on = 0;
+    const armedAt = performance.now();
     return register({
       last: NaN,
       measure: () => {},
@@ -585,6 +586,13 @@ function playOnArrival(): () => void {
         const line = el.dataset.play === "early" || (vh < 560 && document.documentElement.dataset.pin !== "on") ? 0.9 : 0.62;
         if (r.bottom <= 0 || r.top >= vh) on = 0;                    // gone: wait again
         else if (r.top + r.height / 2 <= vh * line && r.top >= 0) on = 1;   // arrived
+        /* STANDING ACROSS THE TOP EDGE (its top above the screen, the rest in view). Two ways to be there without
+           ever having arrived from below. The reader LANDED part-way down it: a reload, Back, a link, a turned
+           phone; for a moment after arming (long enough for the return to place in startScrollEffects) that counts
+           as arrived, or a chart stood with its grid drawn and no bars for good (iPhone Safari, 12-23). Or the
+           reader came BACK UP to it from below: a chart then shows once a quarter of it is in view, where a
+           name still waits for its top, so its entrance is seen whole. */
+        else if (r.top < 0 && (performance.now() - armedAt < 1200 || (el.dataset.play === "early" && r.bottom >= r.height * 0.25))) on = 1;
         return on;
       },
       draw: (v) => el.classList.toggle("play", v === 1),
