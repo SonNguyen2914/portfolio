@@ -678,6 +678,21 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 .tbl thead th { font-family: var(--mono); font-size: 13px; color: var(--ink-3); border-bottom-color: var(--ink); padding-block: 10px; }
 .tbl tbody tr:last-child th, .tbl tbody tr:last-child td { font-weight: 600; }
 .tbl-sm tbody tr:last-child th, .tbl-sm tbody tr:last-child td { font-weight: 400; }
+/* the RaceTix page's tables: many columns of figures, so the words go above and the table takes the full width;
+   no row is the winner, so the last row is not bold; a figure never breaks across lines */
+.p-stack { display: grid; gap: 40px; }
+.p-stack .p-copy { max-width: 62ch; }
+.tbl-even tbody tr:last-child th, .tbl-even tbody tr:last-child td { font-weight: 400; }
+.tbl-even th, .tbl-even td { white-space: nowrap; }
+.tbl-even td:last-child { white-space: normal; }
+.p-stack .tbl-wrap { overflow-x: auto; }
+.tbl-even .txt { text-align: left; }
+@media (max-width: 699px) {
+  /* a phone: the column a reader can do without goes, and words may wrap, so the table fits the screen */
+  .tbl-even .opt { display: none; }
+  .tbl-even th, .tbl-even td { white-space: normal; }
+  .tbl-even td:not(.txt) { white-space: nowrap; }
+}
 .more { margin-top: 20px; }
 .more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--ink); font-weight: 500; font-size: 15px; }
 .more[open] summary { margin-bottom: 4px; }
