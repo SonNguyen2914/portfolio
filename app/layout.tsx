@@ -12,10 +12,19 @@ import "./globals.css";
    laid out, so on a slow line the first heading stood in Times for a second
    and a half and then changed size under the reader, moving the list below
    it (measured 12-22). Same file as before: the Latin cut of the variable
-   face with its optical-size axis. */
+   face with its optical-size axis.
+
+   CUT TO THE WEIGHTS THE PAGES USE (12-23). Every heading is set at 400 or
+   420, so the file here is the package's file with its weight axis cut
+   from 200-800 down to 400-420 (fonttools' instancer; every glyph and the
+   whole optical-size axis kept): 132 KB became 78 KB. Laid over the
+   original the letters coincide; a whole heading's width differs by about
+   a tenth of a pixel (rounding in the cut), text at 400 not at all. A
+   heading set at any other weight would be drawn in a false bold: widen
+   the cut first (tools/notes: design-phase0/portfolio ledger, 12-23). */
 const Newsreader = localFont({
-  src: "../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2",
-  weight: "200 800", style: "normal", display: "swap",
+  src: "./fonts/newsreader-latin-opsz-400-420.woff2",
+  weight: "400 420", style: "normal", display: "swap",
   variable: "--font-newsreader", adjustFontFallback: "Times New Roman",
 });
 
