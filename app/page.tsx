@@ -126,7 +126,7 @@ function ProjectScene({ s, first }: { s: Scene; first: boolean }) {
             </a>
           ) : (
             /* Trivela: not a recording but the landing page's own first screen, live */
-            <div className="scene-media scene-media-live"><TrivelaHero /></div>
+            <div className="scene-media scene-media-live"><TrivelaHero /><Image className="on-paper" src={SHOTS.trivela} alt="" sizes="600px" /></div>
           )}
         </div>
       </div>

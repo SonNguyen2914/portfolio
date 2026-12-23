@@ -610,8 +610,13 @@ function hold(on: boolean) {
   root.style.overflowAnchor = "";
 }
 
+/* WHILE THE PAGE IS BEING PRINTED (or saved as a PDF) nothing moves and nothing waits for the scroll: every
+   effect stops and its elements go to rest, as under reduced motion. Paper has no scroll to bring a heading in,
+   so a page printed from its top came out with most of its words still hidden. */
+let printing = false;
+
 function setup(): () => void {
-  if (window.matchMedia(RM).matches) return () => {};
+  if (printing || window.matchMedia(RM).matches) return () => {};
   const tracks = all("[data-scene]");
   const pinned = tracks.length > 0 && window.matchMedia(PIN).matches;
   hold(pinned);                                       // first: it changes the page's height
@@ -656,9 +661,19 @@ export function startScrollEffects(): () => void {
   };
   const mq = window.matchMedia(RM);
   mq.addEventListener("change", again);
+  const paper = window.matchMedia("print");
+  const setPrint = (v: boolean) => { if (v === printing) return; printing = v; again(); };
+  const toPrint = () => setPrint(true), fromPrint = () => setPrint(paper.matches), onPaper = () => setPrint(paper.matches);
+  window.addEventListener("beforeprint", toPrint);
+  window.addEventListener("afterprint", fromPrint);
+  paper.addEventListener("change", onPaper);
   window.addEventListener("resize", resized, { passive: true });
   return () => {
     mq.removeEventListener("change", again);
+    window.removeEventListener("beforeprint", toPrint);
+    window.removeEventListener("afterprint", fromPrint);
+    paper.removeEventListener("change", onPaper);
+    printing = false;
     window.removeEventListener("resize", resized);
     window.removeEventListener("scrollend", settle);
     inputs.forEach((ev) => window.removeEventListener(ev, mark));
