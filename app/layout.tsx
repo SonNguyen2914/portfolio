@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 // time or in the browser.
 import localFont from "next/font/local";
 import "./globals.css";
+import HashHistory from "./HashHistory";
 
 /* THE TEXT FACE AND THE MONO, Geist and Geist Mono, loaded as the `geist`
    package loads them (same options, same CSS variable names) but from files
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skip" href="#main">Skip to the content</a>
         {children}
+        <HashHistory />
       </body>
     </html>
   );

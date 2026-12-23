@@ -634,6 +634,15 @@ function setup(): () => void {
 }
 
 let firstStart = true;   // the document's first start: see COMING BACK TO THE PAGE below
+/* When the reader last pressed Back or Forward (a move through the history, as against following a link), for the
+   same note. Following anything by pointer or key ends it, so a link taken just after a Back is a fresh move. */
+let lastPop = -1e9;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => { lastPop = performance.now(); });
+  const fresh = () => { lastPop = -1e9; };
+  window.addEventListener("pointerdown", fresh, true);
+  window.addEventListener("keydown", fresh, true);
+}
 
 /** Start every effect on this page; returns the function that stops them
  *  and puts every element back to rest. */
@@ -664,9 +673,9 @@ export function startScrollEffects(): () => void {
      it does so while the page is still its short self, before the held stages make it a few screens taller; the
      place it finds is then moved by hold() above, and the reader landed up to a screen and a half from the link
      they had left (measured 12-23). So the page keeps its own note of where the reader was when they left, and
-     on such a load puts them back once the stages are set up. Only on the document's first start (a later start
-     is a move inside the site, to a page opened afresh), only at the same width and the same hold, and never
-     once the reader has touched the page. A fresh visit to an address with a #link is not this: it has no
+     on such a load puts them back once the stages are set up. Only on the document's first start, or on a start
+     that follows the reader's own Back or Forward within the site (a start after a link is a page opened afresh),
+     only at the same width and the same hold, and never once the reader has touched the page. A fresh visit to an address with a #link is not this: it has no
      kept place, and settle() above takes it to the link's target. */
   const root = document.documentElement;
   const KEY = `place:${location.pathname}`;
@@ -675,10 +684,17 @@ export function startScrollEffects(): () => void {
   };
   const hidden = () => { if (document.visibilityState === "hidden") keep(); };
   window.addEventListener("pagehide", keep);
+  /* and just before any link is followed: a move to another page of this site unloads nothing, so pagehide never comes */
+  const enter = (e: KeyboardEvent) => { if (e.key === "Enter") keep(); };
+  window.addEventListener("pointerdown", keep, true);
+  window.addEventListener("keydown", enter, true);
   document.addEventListener("visibilitychange", hidden);
   const kind = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
   const back: number[] = [];
-  if (firstStart && (kind === "back_forward" || kind === "reload")) {
+  /* the document came back (Back, Forward, a reload), or the reader pressed Back or Forward to this page from another
+     page of the site, which starts these effects afresh without a load */
+  const returning = firstStart ? kind === "back_forward" || kind === "reload" : performance.now() - lastPop < 1500;
+  if (returning) {
     let was: { y: number; pin: boolean; w: number } | null = null;
     try { was = JSON.parse(sessionStorage.getItem(KEY) ?? "null"); } catch { /* not ours, or storage off */ }
     if (was && was.y >= 0 && was.w === window.innerWidth && was.pin === (root.dataset.pin === "on")) {   // the top counts: with a #link in the address, "at the top" is a place to come back to as well
@@ -725,6 +741,8 @@ export function startScrollEffects(): () => void {
     window.clearTimeout(later);
     back.forEach((t) => window.clearTimeout(t));
     window.removeEventListener("pagehide", keep);
+    window.removeEventListener("pointerdown", keep, true);
+    window.removeEventListener("keydown", enter, true);
     document.removeEventListener("visibilitychange", hidden);
     stop();
     stopTone();
