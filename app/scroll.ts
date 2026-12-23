@@ -625,6 +625,8 @@ function setup(): () => void {
   return () => { offs.forEach((f) => f()); hold(false); };
 }
 
+let firstStart = true;   // the document's first start: see COMING BACK TO THE PAGE below
+
 /** Start every effect on this page; returns the function that stops them
  *  and puts every element back to rest. */
 export function startScrollEffects(): () => void {
@@ -649,6 +651,35 @@ export function startScrollEffects(): () => void {
   if (document.documentElement.dataset.pin === "on") requestAnimationFrame(settle);
   window.addEventListener("scrollend", settle, { once: true });
   const later = window.setTimeout(settle, 1600);
+  /* COMING BACK TO THE PAGE (Back, Forward, a reload mid-page). The browser puts the reader where they were, but
+     it does so while the page is still its short self, before the held stages make it a few screens taller; the
+     place it finds is then moved by hold() above, and the reader landed up to a screen and a half from the link
+     they had left (measured 12-23). So the page keeps its own note of where the reader was when they left, and
+     on such a load puts them back once the stages are set up. Only on the document's first start (a later start
+     is a move inside the site, to a page opened afresh), only at the same width and the same hold, and never
+     once the reader has touched the page. */
+  const root = document.documentElement;
+  const KEY = `place:${location.pathname}`;
+  const keep = () => {
+    try { sessionStorage.setItem(KEY, JSON.stringify({ y: Math.round(window.scrollY), pin: root.dataset.pin === "on", w: window.innerWidth })); } catch { /* storage off: the browser's own guess stands */ }
+  };
+  const hidden = () => { if (document.visibilityState === "hidden") keep(); };
+  window.addEventListener("pagehide", keep);
+  document.addEventListener("visibilitychange", hidden);
+  const kind = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+  const back: number[] = [];
+  if (firstStart && (kind === "back_forward" || kind === "reload") && location.hash.length < 2) {
+    let was: { y: number; pin: boolean; w: number } | null = null;
+    try { was = JSON.parse(sessionStorage.getItem(KEY) ?? "null"); } catch { /* not ours, or storage off */ }
+    if (was && was.y > 0 && was.w === window.innerWidth && was.pin === (root.dataset.pin === "on")) {
+      const y = was.y;
+      const put = () => { if (!touched && Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: "instant" }); };
+      put();
+      requestAnimationFrame(put);
+      back.push(window.setTimeout(put, 250), window.setTimeout(put, 900));   // again once late pictures and type have settled the lines
+    }
+  }
+  firstStart = false;
   let w = window.innerWidth, h = window.innerHeight;
   const again = () => { stop(); stop = setup(); };
   /* a phone's address bar moves the height by 50 to 100px as the reader
@@ -678,6 +709,9 @@ export function startScrollEffects(): () => void {
     window.removeEventListener("scrollend", settle);
     inputs.forEach((ev) => window.removeEventListener(ev, mark));
     window.clearTimeout(later);
+    back.forEach((t) => window.clearTimeout(t));
+    window.removeEventListener("pagehide", keep);
+    document.removeEventListener("visibilitychange", hidden);
     stop();
     stopTone();
   };
