@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import shot from "../../public/work/racetix.webp";
 import { GITHUB } from "../site";
+import JsonLd, { PERSON_ID, SITE_ID } from "../JsonLd";
 import { MACHINE, OVERSELL, RUSH, STRESS, TSAN } from "./data";
 import SeatmapChart from "./SeatmapChart";
 import Footer from "../Footer";
@@ -227,6 +228,8 @@ export default function RaceTix() {
       </main>
 
       <Footer />
+
+      <JsonLd data={{ "@type": "SoftwareSourceCode", name: TITLE.split(" · ")[0], description: DESCRIPTION, url: "https://namson.dev/racetix", codeRepository: REPO, isPartOf: { "@type": "WebSite", "@id": SITE_ID, name: "Son Nguyen", url: "https://namson.dev/" }, programmingLanguage: "C", author: { "@type": "Person", "@id": PERSON_ID, name: "Son Nguyen", url: "https://namson.dev/" } }} />
       <ScrollEffects />
     </>
   );

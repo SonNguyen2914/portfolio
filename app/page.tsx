@@ -11,6 +11,7 @@ import ScrollEffects from "./ScrollEffects";
 import TrivelaHero from "./trivela-hero/TrivelaHero";
 import TrivelaDots from "./trivela-dots/TrivelaDots";
 import { CONTENTS, GITHUB, LEDGER, SCENES, TOTAL, TRIVELA_URL, type LinkT, type Scene } from "./site";
+import JsonLd, { PERSON_ID, SITE_ID } from "./JsonLd";
 
 const SHOTS = { trivela: trivelaShot, racetix: racetixShot, asteroid: asteroidShot } as const;
 
@@ -258,6 +259,11 @@ export default function Home() {
 
       <Footer />
       <ScrollEffects />
+      <JsonLd data={{ "@graph": [
+        { "@type": "WebSite", "@id": SITE_ID, url: "https://namson.dev/", name: "Son Nguyen", description: "Software projects by Son Nguyen", inLanguage: "en", author: { "@id": PERSON_ID } },
+        { "@type": "Person", "@id": PERSON_ID, name: "Son Nguyen", url: "https://namson.dev/", sameAs: [GITHUB],
+          affiliation: { "@type": "CollegeOrUniversity", name: "California State Polytechnic University, Pomona", alternateName: "Cal Poly Pomona" } },
+      ] }} />
     </>
   );
 }

@@ -5,6 +5,7 @@ import heatmap from "../../public/asteroid/heatmap.webp";
 import hist from "../../public/asteroid/distance-hist.webp";
 import accuracy from "../../public/asteroid/surrogate-accuracy.webp";
 import { GITHUB } from "../site";
+import JsonLd, { SITE_ID } from "../JsonLd";
 import { METHODS, RUNS } from "./data";
 import SpeedupChart from "./SpeedupChart";
 import DemoFrame from "./DemoFrame";
@@ -216,6 +217,8 @@ export default function Asteroid() {
       </main>
 
       <Footer />
+
+      <JsonLd data={{ "@type": "SoftwareSourceCode", name: TITLE.split(" · ")[0], description: DESCRIPTION, url: "https://namson.dev/asteroid", codeRepository: REPO, isPartOf: { "@type": "WebSite", "@id": SITE_ID, name: "Son Nguyen", url: "https://namson.dev/" } }} />
       <ScrollEffects />
     </>
   );
