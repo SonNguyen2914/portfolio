@@ -125,7 +125,7 @@ export default function AsteroidTitle({ id, name }: { id: string; name: string }
     let y0 = 0, y1 = 0, rows = 0, lastGone = 0;     // the rows of it that hold letters; when the last pixel is gone
     let cover = new Uint8Array(0), at = new Float32Array(0), gone = new Float32Array(0), glyph = new Int32Array(0), owner = new Int16Array(0);
     let fire: ImageData | null = null, light: ImageData | null = null;
-    let rocks: Rock[] = [], k = 1;                  // one rock a letter; k: how large everything is, against a desktop's
+    let rocks: Rock[] = [], k = 1, rockCap = 30;    // one rock a letter; k: how large everything is, against a desktop's; rockCap: the largest a rock may be
     const flick = new Float32Array(64 * 64); for (let i = 0; i < flick.length; i++) flick[i] = n3((i % 64) / 5, Math.floor(i / 64) / 5);
     // the lights: flames (kind 0) and pieces on their way to their letter's rock (kind 1)
     const px = new Float32Array(CAP), py = new Float32Array(CAP), vx = new Float32Array(CAP), vy = new Float32Array(CAP), age = new Float32Array(CAP), life = new Float32Array(CAP), big = new Float32Array(CAP), kind = new Uint8Array(CAP), goal = new Int16Array(CAP);
@@ -145,7 +145,11 @@ export default function AsteroidTitle({ id, name }: { id: string; name: string }
       const cs = getComputedStyle(words), size = parseFloat(cs.fontSize) || 48;
       const r = el.getBoundingClientRect(), st = stage.getBoundingClientRect();
       if (r.width < 2) return;
-      k = Math.max(0.42, Math.min(1, size / 136));
+      /* k follows the type: under 1 on a phone, 1 at a desktop's 136 px, and on up to a large monitor's 184 px
+         (the type grows there since 12-22), so the fire, the sparks and the rocks keep their size against the
+         letters. A rock is as large as its letter was, up to a cap that grows the same way. */
+      k = Math.max(0.42, Math.min(1.36, size / 136));
+      rockCap = 30 * Math.max(1, k);
       const side = Math.round(Math.min(150, 40 + 110 * k)), up = Math.round(150 * k + 20), down = Math.round(70 * k + 20);
       /* the canvas covers the stage where the stage holds (the rocks fly across it); elsewhere, the heading and room round it */
       const whole = document.documentElement.dataset.pin === "on" && st.width >= r.width && st.height >= r.height;
@@ -218,7 +222,7 @@ export default function AsteroidTitle({ id, name }: { id: string; name: string }
       for (let b = 0; b < L; b++) {
         if (!sn[b]) continue;
         const mid = sg[b] / sn[b], u = rnd(b * 3.7, 1.3), v = rnd(b * 5.1, 8.2), w = rnd(b * 2.3, 4.4);
-        rocks.push({ x: gx + sx[b] / sn[b], y: gy + sy[b] / sn[b], r: Math.max(5, Math.min(30, Math.sqrt(sn[b]) / sc * 0.36 * (k < 0.6 ? 1.35 : 1))), from: mid - GATHER, to: mid + GATHER,
+        rocks.push({ x: gx + sx[b] / sn[b], y: gy + sy[b] / sn[b], r: Math.max(5, Math.min(rockCap, Math.sqrt(sn[b]) / sc * 0.36 * (k < 0.6 ? 1.35 : 1))), from: mid - GATHER, to: mid + GATHER,
           sx: 1 + 0.22 * u, sy: 0.82 + 0.14 * v, shift: Math.floor(w * EDGE.length), spin: (u < 0.5 ? -1 : 1) * (0.12 + 0.3 * v), lag: 0.3 * w, bend: (v - 0.5) * 2 });
       }
       for (let i = 0; i < owner.length; i++) owner[i] = Math.min(owner[i], Math.max(0, rocks.length - 1));
