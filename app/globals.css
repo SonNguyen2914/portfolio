@@ -210,7 +210,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 .scene-media { display: block; position: relative; width: min(100%, calc(86svh * var(--ar))); aspect-ratio: var(--ar); }
 .scene-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* a picture that only paper shows (the print rules at the foot of this sheet) */
-.on-paper { display: none; }
+.scene-media img.on-paper { display: none; }   /* img.: it must outrank `.scene-media img` above */
 /* the recording that plays with the scroll, drawn over the still picture */
 .scene-media canvas.live { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 240ms ease; }
 .scene-media canvas.live.on { opacity: 1; }
@@ -836,7 +836,7 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
   .scene-media { width: min(100%, 150mm) !important; opacity: 1 !important; transform: none !important; filter: none !important; }
   /* Trivela's first screen is live markup on a dark ground: on paper, its picture instead (fetched only when a page prints) */
   .scene-media-live > :not(.on-paper) { display: none !important; }
-  .scene-media-live .on-paper { display: block; width: 100%; height: auto; }
+  .scene-media-live img.on-paper { display: block !important; width: 100%; height: auto; }
   canvas.sim, canvas.live, .sim-hud, .frame, .frame-cover, .frame-say, .frame-out, .frame-port::after { display: none !important; }
   .scene-media-frame .frame-port { aspect-ratio: 1600 / 795 !important; }
   .scene-media-frame .frame-port img { display: block !important; opacity: 1 !important; }
