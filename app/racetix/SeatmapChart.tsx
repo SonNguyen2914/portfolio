@@ -43,7 +43,7 @@ function Plot({ g, narrow = false }: { g: Geo; narrow?: boolean }) {
             <path d={column(x2, d.cas)} className="s2" />
             {/* on the narrow drawing the short bar's figure ends at its own bar's edge, clear of the tall bar beside it */}
             {narrow
-              ? <text x={x1 + BAR} y={y(d.mutex) - 7} textAnchor="end" className="val">{d.mutex}</text>
+              ? <text x={x1 + BAR - 3} y={y(d.mutex) - 7} textAnchor="end" className="val">{d.mutex}</text>
               : <text x={x1 + BAR / 2} y={y(d.mutex) - 8} textAnchor="middle" className="val">{d.mutex}</text>}
             <text x={x2 + BAR / 2} y={y(d.cas) - (narrow ? 7 : 8)} textAnchor="middle" className="val">{d.cas}</text>
             <text x={cx} y={H - B + g.TICK} textAnchor="middle" className="tick">{d.threads}</text>

@@ -729,7 +729,7 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 @container (max-width: 519px) {
   .chart svg.wide { display: none; }
   .chart svg.narrow { display: block; }
-  /* and the hover box stays inside the chart, where at the first and last pair it ran off the screen's edge */
+  /* the hover box follows the narrow drawing's pairs (at every width it is held inside the chart: the .tip rule) */
   .chart-box .tip { left: clamp(96px, var(--tn), calc(100% - 96px)); }
 }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
@@ -750,7 +750,7 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 .chart rect:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .chart-x { text-align: center; }
 .tip {
-  position: absolute; top: 0; left: var(--tw); transform: translateX(-50%); pointer-events: none; z-index: 2;
+  position: absolute; top: 0; left: clamp(96px, var(--tw), calc(100% - 96px)); transform: translateX(-50%); pointer-events: none; z-index: 2;
   display: grid; gap: 4px; padding: 10px 12px; min-width: 190px;
   background: var(--ink); color: var(--paper); border-radius: 8px; font-size: 14px; line-height: 1.4;
 }
