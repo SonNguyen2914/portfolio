@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import trivelaShot from "../public/work/trivela.webp";
 import racetixShot from "../public/work/racetix.webp";
 import asteroidShot from "../public/work/asteroid-demo.webp";
@@ -25,11 +26,14 @@ function Links({ links, of, first = "btn" }: { links: LinkT[]; of: string; first
   if (!links.length) return null;
   return (
     <p className="acts" data-reveal>
-      {links.map((l, i) => (
-        <a key={l.href} className={i === 0 && first === "btn" ? "btn" : "link"} href={l.href}>
-          <span>{l.label}{l.label.includes(of) ? null : <span className="sr"> ({of})</span>}</span> <Arrow />
-        </a>
-      ))}
+      {links.map((l, i) => {
+        const cls = i === 0 && first === "btn" ? "btn" : "link";
+        const words = <><span>{l.label}{l.label.includes(of) ? null : <span className="sr"> ({of})</span>}</span> <Arrow /></>;
+        /* a page of this site ("/asteroid") is an in-site move: fetched ahead and swapped in without a reload */
+        return l.href.startsWith("/")
+          ? <Link key={l.href} className={cls} href={l.href}>{words}</Link>
+          : <a key={l.href} className={cls} href={l.href}>{words}</a>;
+      })}
     </p>
   );
 }
