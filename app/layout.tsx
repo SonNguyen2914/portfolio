@@ -11,18 +11,24 @@ import "./globals.css";
    (text here is set at 400, 500 and 600), and the alphabets this site never
    sets left out (Cyrillic, box-drawing and a few symbol blocks; Latin with
    its accents, Greek, arrows, maths and punctuation all kept, with every
-   OpenType feature). 69 KB + 71 KB became 39 KB + 38 KB. The measures the
-   stand-in font is cut to (ascent, descent, average width) are unchanged.
+   OpenType feature). 69 KB + 71 KB became 39 KB + 38 KB. Ascent, descent
+   and average width are unchanged.
    A weight outside 400-600 would be drawn in a false bold or false light:
    run fontuse.mjs after a type change and widen the cut first. */
-const GeistSans = localFont({ src: "./fonts/geist-latin-400-600.woff2", variable: "--font-geist-sans", weight: "400 600" });
+// its stand-in is ours too ("Geist Standin", globals.css): next's ran 3.5% wide of the running text
+const GeistSans = localFont({ src: "./fonts/geist-latin-400-600.woff2", variable: "--font-geist-sans", weight: "400 600", adjustFontFallback: false, fallback: ["Geist Standin"] });
 const GeistMono = localFont({
   src: "./fonts/geist-mono-latin-400-600.woff2", variable: "--font-geist-mono", weight: "400 600", adjustFontFallback: false,
   fallback: ["ui-monospace", "SFMono-Regular", "Roboto Mono", "Menlo", "Monaco", "Liberation Mono", "DejaVu Sans Mono", "Courier New", "monospace"],
 });
 
 /* THE SERIF OF EVERY HEADING, loaded the way the two Geist faces are: fetched
-   with the page (a preload) and given a stand-in cut to its measure. As a
+   with the page (a preload) and given a stand-in cut to its measure. THE
+   STAND-IN IS OURS ("Newsreader Standin", globals.css), not the one next
+   makes: next sizes it from the font's text cut, and this site sets the
+   face only large, at its display cut, where it runs 10% wider; with next's
+   stand-in the first heading of a project page changed its number of lines
+   when the type arrived (measured 12-23). As a
    plain style-sheet import it was only asked for once the page had been
    laid out, so on a slow line the first heading stood in Times for a second
    and a half and then changed size under the reader, moving the list below
@@ -40,7 +46,7 @@ const GeistMono = localFont({
 const Newsreader = localFont({
   src: "./fonts/newsreader-latin-opsz-400-420.woff2",
   weight: "400 420", style: "normal", display: "swap",
-  variable: "--font-newsreader", adjustFontFallback: "Times New Roman",
+  variable: "--font-newsreader", adjustFontFallback: false, fallback: ["Newsreader Standin"],
 });
 
 const TITLE = "Son Nguyen · software projects";

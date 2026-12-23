@@ -53,6 +53,16 @@
   --r: 10px;
 }
 
+/* THE HEADING FACE'S STAND-IN, shown until Newsreader arrives (app/layout.tsx names it as the fallback). Times New
+   Roman, enlarged so a heading takes the width it will take in Newsreader's display cut: measured over every
+   h1, h2 and h3 of the three pages, the real face ran 1.05 to 1.13 times as wide as Times at 99.84% (next's own
+   figure), mean 1.097; 110.3% sets the h1s within half a percent. Ascent and descent are Newsreader's (1470 and 530 of 2000), divided by the enlargement, so
+   the lines keep their height. */
+@font-face { font-family: "Newsreader Standin"; src: local("Times New Roman"); size-adjust: 110.3%; ascent-override: 66.64%; descent-override: 24.03%; line-gap-override: 0%; }
+/* THE TEXT FACE'S STAND-IN, the same way. next's own (Arial at 106.28%) ran wide: the pages' running text in Geist
+   is 0.963 to 0.966 of it, so a first paragraph lost a line when Geist arrived and everything under it moved up
+   (measured 12-23). Arial at 102.5% is the running text's width; Geist's ascent and descent (1005 and 295 of 1000). */
+@font-face { font-family: "Geist Standin"; src: local("Arial"); size-adjust: 102.5%; ascent-override: 98.05%; descent-override: 28.78%; line-gap-override: 0%; }
 html { scroll-behavior: smooth; scroll-padding-top: 65px; background: var(--paper); }
 body {
   background: var(--paper);
