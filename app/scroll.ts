@@ -704,6 +704,7 @@ export function startScrollEffects(): () => void {
   document.addEventListener("visibilitychange", hidden);
   const kind = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
   const back: number[] = [];
+  let endGrown = () => {};
   /* the document came back (Back, Forward, a reload), or the reader pressed Back or Forward to this page from another
      page of the site, which starts these effects afresh without a load */
   const returning = firstStart ? kind === "back_forward" || kind === "reload" : performance.now() - lastPop < 1500;
@@ -726,6 +727,15 @@ export function startScrollEffects(): () => void {
       put();
       requestAnimationFrame(put);
       back.push(window.setTimeout(put, 250), window.setTimeout(put, 900));   // again once late pictures and type have settled the lines
+      /* and whenever the page changes height in its first four seconds: a page can be too short to reach the place
+         until something late has taken its room (the 3D demo's frame on /asteroid grows when its page has loaded;
+         a reader who left 500 px below it came back 450 px short, measured 12-23) */
+      if (typeof ResizeObserver !== "undefined") {
+        const grown = new ResizeObserver(put);
+        grown.observe(document.body);
+        endGrown = () => grown.disconnect();
+        back.push(window.setTimeout(endGrown, 4000));
+      }
     }
   }
   firstStart = false;
@@ -759,6 +769,7 @@ export function startScrollEffects(): () => void {
     inputs.forEach((ev) => window.removeEventListener(ev, mark));
     window.clearTimeout(later);
     back.forEach((t) => window.clearTimeout(t));
+    endGrown();
     window.removeEventListener("pagehide", keep);
     window.removeEventListener("pointerdown", byPointer, true);
     window.removeEventListener("keydown", enter, true);
