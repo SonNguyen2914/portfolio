@@ -510,12 +510,20 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
         return clamp01((BAR - r.top) / travel);
       }
       if (sim) {                                      // a live picture: from its foot reaching the screen's foot to its top reaching the bar
-        const r = media.getBoundingClientRect(), from = window.innerHeight - r.height, room = from - BAR;
+        /* THE PICTURE IS THE CANVAS. Where the words sit under it (under 700 wide) the block is taller than the picture,
+           and on a small phone on its side taller than the screen: measured by the block, the run played only after
+           the picture had gone under the top bar. The picture is what runs, so it is what is measured. */
+        const r = (media.querySelector("canvas.sim") ?? media).getBoundingClientRect(), from = window.innerHeight - r.height, room = from - BAR;
         /* A PICTURE THAT ABOUT FILLS THE SCREEN (a phone on its side) has no such travel: it is whole on screen at one
            place only, and the run used to play in the 120 px after it, with the picture's top already under the bar
            and its last stage half gone. There the run plays as the picture comes up and ENDS where it rests whole,
            so the place a reader stops at shows the result. */
-        if (room >= 0 && room < 120) { const travel = 220; return clamp01((BAR + room / 2 + travel - r.top) / travel); }
+        /* A little TALLER than the space (Safari with its tab bar showing): it ends with the picture's foot on the
+           screen's foot, where its count and note are. */
+        if (room > -120 && room < 120) {                                 // it starts once a third of the picture is on screen
+          const rest = room >= 0 ? BAR + room / 2 : from, travel = Math.max(120, window.innerHeight - r.height * 0.35 - rest);
+          return clamp01((rest + travel - r.top) / travel);
+        }
         return clamp01((from - r.top) / Math.max(120, room));
       }
       if (keys.length) {                              // a live block: as its switch travels from 72% down the screen to 22%
