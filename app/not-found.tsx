@@ -4,7 +4,9 @@ import Footer from "./Footer";
 import ScrollEffects from "./ScrollEffects";
 import { GITHUB } from "./site";
 
-export const metadata: Metadata = { title: "Page not found · Son Nguyen" };
+/* No canonical address here: the layout's ("/") would otherwise be handed down, and a wrong address would tell a
+   search engine it is the home page. */
+export const metadata: Metadata = { title: "Page not found · Son Nguyen", alternates: {} };
 
 /* A WRONG ADDRESS lands here: say so, and offer the way back. */
 export default function NotFound() {
