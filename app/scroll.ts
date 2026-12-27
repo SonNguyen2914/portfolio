@@ -510,8 +510,13 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
         return clamp01((BAR - r.top) / travel);
       }
       if (sim) {                                      // a live picture: from its foot reaching the screen's foot to its top reaching the bar
-        const r = media.getBoundingClientRect(), from = window.innerHeight - r.height;
-        return clamp01((from - r.top) / Math.max(120, from - BAR));
+        const r = media.getBoundingClientRect(), from = window.innerHeight - r.height, room = from - BAR;
+        /* A PICTURE THAT ABOUT FILLS THE SCREEN (a phone on its side) has no such travel: it is whole on screen at one
+           place only, and the run used to play in the 120 px after it, with the picture's top already under the bar
+           and its last stage half gone. There the run plays as the picture comes up and ENDS where it rests whole,
+           so the place a reader stops at shows the result. */
+        if (room >= 0 && room < 120) { const travel = 220; return clamp01((BAR + room / 2 + travel - r.top) / travel); }
+        return clamp01((from - r.top) / Math.max(120, room));
       }
       if (keys.length) {                              // a live block: as its switch travels from 72% down the screen to 22%
         const vh = window.innerHeight;

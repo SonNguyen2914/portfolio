@@ -42,6 +42,7 @@ const R0_AU = 0.9, V0 = 33300;                    // the measurement: distance f
 const GS = G * M_SUN, GE = G * M_EARTH;
 const KEEP = 2;                                   // every 2nd step is kept for drawing: one sample a day
 const S = N_STEPS / KEEP + 1;
+const SHORT_H = 420;                              // a wide picture shorter than this lays its chart out for a short screen
 const DAYS = (N_STEPS * DT) / DAY;                // 365
 const Q = 20000;                                  // positions are stored as 1/20000 AU (7,480 km)
 const N = 4000;                                   // the same run on every screen, so every reader sees the same share
@@ -201,9 +202,12 @@ export default function AsteroidSim() {
        the counted copies sit at the foot. */
     const place = () => {
       const R = run; if (!R) return;
-      const narrow = W < 700;
-      const width = Math.min(W * (narrow ? 0.9 : 0.78), 1240), top = H * (narrow ? 0.12 : 0.25);
-      chartBase = H * (narrow ? 0.84 : 0.72); bin = narrow ? 2 : 3;
+      /* SHORT: a wide picture under 420 px tall (a phone on its side, a very short window). The words (top left),
+         the count and the note (foot) take most of that height, so the chart keeps to the right of the words and
+         ends above the count: narrower, right of centre, its foot at half height, its second caption left out. */
+      const narrow = W < 700, short = !narrow && H < SHORT_H;
+      const width = short ? W * 0.58 : Math.min(W * (narrow ? 0.9 : 0.78), 1240), top = H * (narrow ? 0.12 : short ? 0.1 : 0.25);
+      chartBase = H * (narrow ? 0.84 : short ? 0.52 : 0.72); bin = narrow ? 2 : 3;
       let bins = 1, counts = new Uint16Array(1);
       const at = (i: number) => Math.max(0, Math.min(bins - 1, Math.round((R.dv[i] / dom * 0.5 + 0.5) * (bins - 1))));
       for (pitch = 8; pitch > 1.5; pitch -= 0.25) {
@@ -212,7 +216,7 @@ export default function AsteroidSim() {
         for (let i = 1; i < R.n; i++) most = Math.max(most, ++counts[at(i)]);
         if (Math.ceil(most / bin) * pitch <= chartBase - top) break;
       }
-      chartL = W / 2 - bins * bin * pitch / 2; chartR = chartL + bins * bin * pitch;
+      chartL = (short ? W * 0.65 : W / 2) - bins * bin * pitch / 2; chartR = chartL + bins * bin * pitch;
       const filled = new Uint16Array(bins);
       for (const pass of [1, 0]) {
         for (let i = 1; i < R.n; i++) {
@@ -242,7 +246,7 @@ export default function AsteroidSim() {
       const t = when(q), f = t * (S - 1), s0 = Math.min(S - 2, Math.floor(f)), fr = f - s0;
       const near = 1 - ease(span(q, 0.56, 0.72));   // 1: on the Earth, where it starts (Son, 12-22: the pass is the start, not the whole orbit). 0: the whole orbit
       const sort = span(q, 0.75, 0.95), dim = 1 - 0.88 * ease(span(q, 0.71, 0.82));
-      const narrow = W < 700;
+      const narrow = W < 700, short = !narrow && H < SHORT_H;
       const exN = lerp(R.ex[s0], R.ex[s0 + 1], fr), eyN = lerp(R.ey[s0], R.ey[s0 + 1], fr);
 
       // THE EYE: over the Sun for the whole orbit, turned so the pass happens at the front; then riding with the Earth
@@ -417,13 +421,13 @@ export default function AsteroidSim() {
         const show = ease(span(sort, 0, 0.3)), rest = pitch * 0.4;
         ctx.strokeStyle = `rgba(${INK},${(0.3 * show).toFixed(2)})`; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(chartL, chartBase + 0.5); ctx.lineTo(chartR, chartBase + 0.5); ctx.stroke();
-        const unit = (chartR - chartL - bin * pitch) / (2 * dom), zero = (chartL + chartR) / 2, step = narrow ? 400 : 200;
+        const unit = (chartR - chartL - bin * pitch) / (2 * dom), zero = (chartL + chartR) / 2, step = narrow || short ? 400 : 200;
         for (let v = -Math.floor(dom / step) * step; v <= dom; v += step) {
           const x = zero + v * unit;
           ctx.beginPath(); ctx.moveTo(x, chartBase + 1); ctx.lineTo(x, chartBase + 7); ctx.stroke();
           label(v ? `${v > 0 ? "+" : "−"}${Math.abs(v)}${Math.abs(v) + step > dom ? " m/s" : ""}` : "measured", x, chartBase + 20, 0.78 * show, "center");
         }
-        if (!narrow) label(`starting speed, against the measured ${(V0 / 1000).toFixed(1)} km/s`, zero, chartBase + 44, 0.6 * show, "center");
+        if (!narrow && !short) label(`starting speed, against the measured ${(V0 / 1000).toFixed(1)} km/s`, zero, chartBase + 44, 0.6 * show, "center");
         for (const on of [0, 1]) {
           ctx.fillStyle = on ? `rgb(${BLUE})` : `rgba(${AMBER},0.6)`; ctx.beginPath();
           for (let i = 1; i < R.n; i++) {
@@ -442,7 +446,7 @@ export default function AsteroidSim() {
         const told = ease(span(sort, 0.78, 1));
         if (total && told > 0) {
           ctx.font = `13px ${font}`;
-          const long = `${fmt(total)} came within ${CLOSE_AU} AU`, words = !narrow && tagX - ctx.measureText(long).width > 12 ? long : `${fmt(total)} counted`;
+          const long = `${fmt(total)} came within ${CLOSE_AU} AU`, words = !narrow && !short && tagX - ctx.measureText(long).width > 12 ? long : `${fmt(total)} counted`;
           label(words, tagX - 16, tagY, told, "right", BLUE);
           ctx.strokeStyle = `rgba(${BLUE},${(0.7 * told).toFixed(2)})`; ctx.beginPath(); ctx.moveTo(tagX - 10, tagY + 0.5); ctx.lineTo(tagX + 4, tagY + 0.5); ctx.stroke();
         }

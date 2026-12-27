@@ -479,12 +479,16 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 /* A PHONE ON ITS SIDE: 16:10 of a phone's long side is about 540 px, more than the screen is tall, so the
    simulation's opening words (top) and its count (foot) were never on screen together. There the picture is as
    tall as the screen under the top bar (65) with 8 px of air each side. The words keep clear of the label over
-   the Earth's ring, which a short picture brings close to them. */
+   the Earth's ring, which a short picture brings close to them.
+   NEVER UNDER 300 px: Safari on a phone held sideways shows its tab bar until the page is scrolled, and the
+   smallest screen it reports is then about 290 px tall; a picture sized to that (210 px) had its words on top of
+   its count. At 300 it is a little taller than that first screen and fits once the bar slides away. The chart
+   draws itself for a short picture (app/AsteroidSim.tsx, SHORT_H). */
 @media (max-height: 520px) and (orientation: landscape) {
-  .scene-media-sim { aspect-ratio: auto !important; height: calc(100vh - 81px); height: calc(100svh - 81px); }
+  .scene-media-sim { aspect-ratio: auto !important; height: max(300px, 100vh - 81px); height: max(300px, 100svh - 81px); }
 }
 @media (min-width: 700px) and (max-height: 520px) and (orientation: landscape) {
-  .sim-step { max-width: 18rem; }
+  .sim-step { max-width: 17rem; }
 }
 /* a small phone on its side (under 700 wide): the words stay under the picture, and the picture alone fits the screen */
 @media (max-width: 699px) and (max-height: 520px) and (orientation: landscape) {
