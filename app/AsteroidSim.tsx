@@ -399,11 +399,14 @@ export default function AsteroidSim() {
         /* its name stands clear of the crowd it travels in: up a short line, on a patch of the sky's dark */
         const mX = PX, mY = PY, up = mY > 90 ? -1 : 1, tY = mY + up * 46;
         markY = mY;
-        ctx.strokeStyle = `rgba(255,255,255,${(0.6 * calm).toFixed(2)})`; ctx.beginPath(); ctx.moveTo(mX, mY + up * 8); ctx.lineTo(mX, tY - up * 11); ctx.stroke();
         ctx.font = `13px ${font}`;
         const tw = ctx.measureText("as measured").width + 16, tX = Math.max(8, Math.min(W - tw - 8, mX - tw / 2));
-        ctx.fillStyle = `rgba(5,6,14,${(0.82 * calm).toFixed(2)})`; ctx.fillRect(tX, tY - 11, tw, 22);
-        label("as measured", tX + 8, tY + 0.5, 0.92 * calm, "left", "255,255,255");
+        /* on a short picture the page's words and count fill the left column from top to foot (17rem and its margin):
+           the name fades while it would stand behind them, and comes up as the asteroid clears the column */
+        const free = short ? Math.max(0, Math.min(1, (tX - 300) / 24)) : 1;
+        ctx.strokeStyle = `rgba(255,255,255,${(0.6 * calm * free).toFixed(2)})`; ctx.beginPath(); ctx.moveTo(mX, mY + up * 8); ctx.lineTo(mX, tY - up * 11); ctx.stroke();
+        ctx.fillStyle = `rgba(5,6,14,${(0.82 * calm * free).toFixed(2)})`; ctx.fillRect(tX, tY - 11, tw, 22);
+        if (free > 0.02) label("as measured", tX + 8, tY + 0.5, 0.92 * calm * free, "left", "255,255,255");
       }
       if (eS) {
         if (ball > 60) {
