@@ -207,7 +207,9 @@ export default function AsteroidSim() {
          ends above the count: narrower, right of centre, its foot at half height, its second caption left out. */
       const narrow = W < 700, short = !narrow && H < SHORT_H;
       const width = short ? W * 0.58 : Math.min(W * (narrow ? 0.9 : 0.78), 1240), top = H * (narrow ? 0.12 : short ? 0.1 : 0.25);
-      chartBase = H * (narrow ? 0.84 : short ? 0.52 : 0.72); bin = narrow ? 2 : 3;
+      /* the wide chart's axis words end 28 px under its foot and the count's figure starts about 125 px above the
+         picture's foot: under 590 px of picture the two met at the left end, so there the foot keeps 165 px clear */
+      chartBase = narrow ? H * 0.84 : short ? H * 0.52 : Math.min(H * 0.72, H - 165); bin = narrow ? 2 : 3;
       let bins = 1, counts = new Uint16Array(1);
       const at = (i: number) => Math.max(0, Math.min(bins - 1, Math.round((R.dv[i] / dom * 0.5 + 0.5) * (bins - 1))));
       for (pitch = 8; pitch > 1.5; pitch -= 0.25) {
@@ -427,7 +429,7 @@ export default function AsteroidSim() {
           ctx.beginPath(); ctx.moveTo(x, chartBase + 1); ctx.lineTo(x, chartBase + 7); ctx.stroke();
           label(v ? `${v > 0 ? "+" : "−"}${Math.abs(v)}${Math.abs(v) + step > dom ? " m/s" : ""}` : "measured", x, chartBase + 20, 0.78 * show, "center");
         }
-        if (!narrow && !short) label(`starting speed, against the measured ${(V0 / 1000).toFixed(1)} km/s`, zero, chartBase + 44, 0.6 * show, "center");
+        if (!narrow && !short && (W >= 780 || H >= 590)) label(`starting speed, against the measured ${(V0 / 1000).toFixed(1)} km/s`, zero, chartBase + 44, 0.6 * show, "center");
         for (const on of [0, 1]) {
           ctx.fillStyle = on ? `rgb(${BLUE})` : `rgba(${AMBER},0.6)`; ctx.beginPath();
           for (let i = 1; i < R.n; i++) {
