@@ -1,0 +1,1 @@
+The RaceTix results page's first screen: the heading "RaceTix, a concurrent ticketing server in C", the figures 0.615 seconds for 50,000 buyers and 0 of 50 stress runs failed, and the seat map during a sale
