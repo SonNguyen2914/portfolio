@@ -35,7 +35,7 @@ function Plot({ g, narrow = false, on, setOn }: { g: Geo; narrow?: boolean; on: 
     return `M${x},${base}V${top + r}Q${x},${top} ${x + r},${top}H${x + BAR - r}Q${x + BAR},${top} ${x + BAR},${top + r}V${base}Z`;
   };
   return (
-    <svg className={narrow ? "narrow" : "wide"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Speedup over the CPU baseline at 1 thousand to 1 million simulations. The same figures are in the table below.">
+    <svg className={narrow ? "narrow" : "wide"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Speedup over the CPU baseline at 1 thousand to 1 million simulations. The same figures are in the table just before this chart, under Speedup at every run size.">
       {[0, 25, 50, 75, 100, 125].map((t) => (
         <g key={t}>
           <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="grid" />
