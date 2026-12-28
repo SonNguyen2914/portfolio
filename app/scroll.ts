@@ -522,7 +522,9 @@ function scene(track: HTMLElement, pinned: boolean): () => void {
            screen's foot, where its count and note are. */
         if (room > -120 && room < 120) {                                 // it starts once a third of the picture is on screen
           const rest = room >= 0 ? BAR + room / 2 : from, travel = Math.max(120, window.innerHeight - r.height * 0.35 - rest);
-          return clamp01((rest + travel - r.top) / travel);
+          /* and it is finished 24 px BEFORE the resting place: nobody stops on the exact pixel, and the run's last
+             steps (the chart's own name) used to be missing for a reader who stopped a finger's width short */
+          return clamp01((rest + travel - r.top) / (travel - 24));
         }
         return clamp01((from - r.top) / Math.max(120, room));
       }

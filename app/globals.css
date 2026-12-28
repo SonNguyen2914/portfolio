@@ -13,7 +13,7 @@
   --paper-2: #e8ebe6;
   --ink: #15171c;
   --ink-2: #46484b;      /*  7.6 : 1 on paper — running text */
-  --ink-3: #5d5f61;      /*  5.3 : 1 on paper — meta only */
+  --ink-3: #4b4d4f;      /*  7.8 : 1 on paper, 7.1 on paper-2 — meta only (12-27: was #5d5f61 at 5.9, under the 7 : 1 of AAA) */
   --line: rgba(21, 23, 28, 0.14);
   --line-2: rgba(21, 23, 28, 0.3);
   --accent: #ab4a41;     /*  5.1 : 1 on paper, 4.6 on paper-2 */
@@ -229,7 +229,7 @@ h3 { font-size: clamp(1.6rem, 2.3vw, 2.15rem); line-height: 1.12; font-variation
 /* THE INFO SECTION under each scene. Four parts on the scene's own
    ground: one claim with a short paragraph, figures beside plain facts,
    one lifted panel, the ways out. Centred on a desk, set left on a phone. */
-.scene-body { --key: rgba(244, 241, 234, 0.26); --dim: #a5a29a; display: grid; justify-items: center; gap: clamp(72px, 11vh, 128px); padding-block: clamp(96px, 15vh, 176px); }
+.scene-body { --key: rgba(244, 241, 234, 0.26); --dim: #adaaa2; display: grid; justify-items: center; gap: clamp(72px, 11vh, 128px); padding-block: clamp(96px, 15vh, 176px); }
 .info-head { display: grid; justify-items: center; gap: clamp(22px, 3.2vh, 36px); text-align: center; }
 .info-title { max-width: 15ch; font-size: clamp(2.5rem, 5.6vw, 5rem); line-height: 1.02; letter-spacing: -0.025em; color: var(--panel-ink); font-variation-settings: "opsz" 72; text-wrap: balance; }
 .info-intro { max-width: 34em; font-size: clamp(1.12rem, 1.5vw, 1.32rem); line-height: 1.45; font-weight: 500; color: var(--dim); text-wrap: pretty; }
@@ -765,7 +765,8 @@ html[data-pin="on"] .scene-track:not([data-flow]) .scene-media { width: min(100%
 }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
 .chart .axis { stroke: var(--line-2); stroke-width: 1; }
-.chart .tick { font-family: var(--mono); font-size: 13px; fill: var(--ink-3); }
+/* 14: the wide drawing is shown at about 0.9 of its size at 1440, where 13 came out 11.7 px, under the 12 px floor */
+.chart .tick { font-family: var(--mono); font-size: 14px; fill: var(--ink-3); }
 .chart .val { font-family: var(--sans); font-size: 14px; font-weight: 600; fill: var(--ink); }
 .chart .s1 { fill: var(--series-1); }
 .chart .s2 { fill: var(--series-2); }
